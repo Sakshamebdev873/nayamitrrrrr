@@ -1,19 +1,20 @@
-import express from 'express'
-import {analyzePdf, changeSession, createChat, deleteCaseHistory, deleteSession, generateDocument, getHistory, getNearbyJudiciaryOSM, getUserCaseHistory, newSessionId, submitSurvey, submitUserCaseForm, suggestAlternativeResolution, surveyQuestion} from '../controllers/chatControllers.js'
-const router = express.Router()
-import upload from '../middleware/multerMiddleware.js' 
-router.post('/create/:id',createChat)
-router.get('/history/:id',getHistory)
-router.post('/docs',generateDocument)
-router.post('/court',getNearbyJudiciaryOSM)
-router.get('/surveyQuestion',surveyQuestion)
-router.post('/submitSurvey',submitSurvey)
-router.post('/dispute',suggestAlternativeResolution)
-router.post("/analyze", upload.single("pdf"), analyzePdf);
-router.post('/change',changeSession)
-router.post('/delete/:id',deleteSession)
-router.get('/new/:id',newSessionId)
-router.post('/caseHelper',submitUserCaseForm)
-router.get('/caseHistory/:id',getUserCaseHistory)
-router.delete('/deleteHistory/:userId/:caseId',deleteCaseHistory)
-export default router
+import { Router } from 'express';
+import {
+  deleteSession,
+  getHistory,
+  sendMessage,
+  startNewSession,
+  switchSession,
+} from '../controllers/chatController.js';
+import { requireAuth, requireSelf } from '../middleware/auth.js';
+
+const router = Router();
+
+// Every chat route needs a logged-in user; routes with :id only serve that user.
+router.post('/create/:id', requireAuth, requireSelf(), sendMessage);
+router.get('/history/:id', requireAuth, requireSelf(), getHistory);
+router.get('/new/:id', requireAuth, requireSelf(), startNewSession);
+router.post('/delete/:id', requireAuth, requireSelf(), deleteSession);
+router.post('/change', requireAuth, switchSession);
+
+export default router;

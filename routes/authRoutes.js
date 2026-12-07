@@ -1,21 +1,12 @@
-import {register,login,logout} from '../controllers/authControllers.js'
-import express from 'express'
-import {checkCookie} from '../middleware/authCookie.js'
-const router = express.Router()
+import { Router } from 'express';
+import { getCurrentUser, login, logout, register } from '../controllers/authController.js';
+import { requireAuth } from '../middleware/auth.js';
 
-router.post('/register',register)
-router.post('/login',login)
-router.get('/logout',logout)
-router.get('/check', checkCookie, (req, res) => {
-    const { id, name } = req.user;
-  
-    res.status(200).json({
-      isLoggedIn: true,
-      user: {
-    id
-      },
-    });
-  });
-export default router
+const router = Router();
 
+router.post('/register', register);
+router.post('/login', login);
+router.get('/logout', logout);
+router.get('/check', requireAuth, getCurrentUser);
 
+export default router;
