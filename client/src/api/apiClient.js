@@ -1,13 +1,14 @@
 import axios from 'axios';
 
-const customFetch = axios.create({
+/** Axios instance for the Nyay Mitra API. Sends the auth cookie and bypasses HTTP caches. */
+const apiClient = axios.create({
   baseURL: '/api/v1',
-  withCredentials: true, // include if you're using cookies/sessions
+  withCredentials: true,
   headers: {
     'Cache-Control': 'no-cache',
-    'Pragma': 'no-cache',
-    'Expires': '0',
+    Pragma: 'no-cache',
+    Expires: '0',
   },
 });
 
-export default customFetch;
+export default apiClient;

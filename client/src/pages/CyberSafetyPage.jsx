@@ -1,206 +1,125 @@
-import { ShieldAlert, AlertTriangle, WifiOff, Lock, Globe, FileWarning, Eye, Phone,Link as LinkIcon } from "lucide-react";
-import React from 'react';
+import { AlertTriangle, Eye, FileWarning, Globe, Lock, Phone, ShieldAlert, ShieldCheck, WifiOff } from 'lucide-react';
+import { EYEBROW_CLASS } from '@/constants/styles';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Reveal, Stagger, StaggerItem } from '@/components/ui/Reveal';
+import { CyberLaws } from '@/components/cyber/CyberLaws';
+import { CyberCrimeStats } from '@/components/cyber/CyberCrimeStats';
+import { ThreatSimulator } from '@/components/cyber/ThreatSimulator';
+import { AwarenessQuiz } from '@/components/cyber/AwarenessQuiz';
+import { CyberTools } from '@/components/cyber/CyberTools';
 
-import { Awareness } from './cyberPageComponent/Awareness';
-import {ThreatSimulator} from './Simulator'
-import { CyberLawCard } from './cyberPageComponent/Legal';
-import { CyberAnalyticsPage } from './cyberPageComponent/CyberAnalytics';
-import { ToolsAndResources } from './cyberPageComponent/Tools';
-
-import { forwardRef } from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import {
-  Tooltip,
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  Legend,
-} from "recharts";
-
-const lineData = [
-  { year: 2019, incidents: 21000 },
-  { year: 2020, incidents: 30000 },
-  { year: 2021, incidents: 43000 },
-  { year: 2022, incidents: 58000 },
-  { year: 2023, incidents: 72000 },
+const INSIGHTS = [
+  { icon: AlertTriangle, tone: 'text-red-500', text: 'Phishing attacks account for nearly 40% of reported incidents.' },
+  { icon: ShieldAlert, tone: 'text-yellow-500', text: 'Ransomware attacks have increased by 25% in the last year.' },
+  { icon: Globe, tone: 'text-blue-500', text: 'Government initiatives are focusing on cybersecurity awareness.' },
+  { icon: WifiOff, tone: 'text-pink-500', text: 'Remote work has contributed to a rise in cyber vulnerabilities.' },
+  { icon: Lock, tone: 'text-violet-500', text: '80% of hacking-related breaches are due to weak or reused passwords.' },
+  { icon: FileWarning, tone: 'text-orange-500', text: 'Outdated software, including mobile apps, can be exploited.' },
+  { icon: Eye, tone: 'text-cyan-500', text: 'Early reporting increases the chances of identifying and stopping fraud.' },
 ];
 
+const HEADING_CLASS = 'm-0 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-gray-800 md:text-[36px]';
 
-const COLORS = ["#8884d8", "#82ca9d", "#ffc658", "#ff8042", "#ff6666"];
-
-function YearlyIncidentsChart() {
+function SectionTitle({ eyebrow, title, description }) {
   return (
-    <div className="p-4 bg-[linear-gradient(342deg,_#3b376a_1.28%,_#008fba_68.28%,_#ff95d5_100%)]
-rounded-lg shadow-lg animate-fadeIn">
-      <h3 className="text-xl font-bold mr-3 mb-10 text-white">Year-wise Cybercrime Incidents</h3>
-      <ResponsiveContainer width="100%" height={200}>
-        <LineChart data={lineData}>
-          <XAxis dataKey="year" stroke="#fff" />
-          <YAxis stroke="#fff" />
-          <Tooltip contentStyle={{ backgroundColor: '#333', borderRadius: '8px' }} />
-          <Legend wrapperStyle={{ color: '#fff' }} />
-          <Line type="monotone" dataKey="incidents" stroke="#fff" strokeWidth={3} dot={{ r: 6 }} activeDot={{ r: 8 }} />
-        </LineChart>
-      </ResponsiveContainer>
-      <p className="mt-3 text-white text-sm">
-        Incidents expected to surpass <strong>100,000 by 2025</strong> due to digital growth.
-      </p>
-    </div>
+    <Reveal className="flex flex-col gap-2.5">
+      <span className={EYEBROW_CLASS}>{eyebrow}</span>
+      <h2 className={HEADING_CLASS}>{title}</h2>
+      {description && <p className="m-0 max-w-2xl text-gray-600">{description}</p>}
+    </Reveal>
   );
 }
 
-
-
-function AdditionalInsightsPanel() {
-  const insights = [
-    {
-      icon: <AlertTriangle className="text-red-400" />,
-      text: "Phishing attacks account for nearly 40% of reported incidents.",
-    },
-    {
-      icon: <ShieldAlert className="text-yellow-400" />,
-      text: "Ransomware attacks have increased by 25% in the last year.",
-    },
-    {
-      icon: <Globe className="text-blue-400" />,
-      text: "Government initiatives are focusing on cybersecurity awareness.",
-    },
-    {
-      icon: <WifiOff className="text-pink-500" />,
-      text: "Remote work has contributed to a rise in cyber vulnerabilities.",
-    },
-    {
-      icon: <Lock className="text-purple-400" />,
-      text: "80% of hacking-related breaches are due to weak or reused passwords.",
-    },
-    {
-      icon: <FileWarning className="text-orange-400" />,
-      text: "Outdated software, including mobile apps, can be exploited.",
-    },
-    {
-      icon: <Eye className="text-cyan-400" />,
-      text: "Early reporting increases the chances of identifying and stopping fraud.",
-    },
-    {
-      icon: <Phone className="text-green-400" />,
-      text: (
-        <>
-          In India, report anonymously at{" "}
-          <a
-            href="https://cybercrime.gov.in"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline text-blue-400 hover:text-blue-600"
-          >
-            cybercrime.gov.in
-          </a>{" "}
-          or call <span className="text-white font-semibold">1930</span>.
-        </>
-      ),
-    },
-  ];
-
+export default function CyberSafetyPage() {
   return (
-    <div className="p-6 rounded-2xl shadow-lg border border-gray-200 min-w-[90vw] min-h-[80vh] mt-4 transition-all duration-500 text-white hover:inset-shadow-2xl hover:scale-102 ">
-      <ul className="flex flex-col gap-5 text-lg font-light">
-        {insights.map((item, idx) => (
-          <li
-            key={idx}
-            className="flex items-start gap-4 text-black p-2 rounded-xl transition"
-          >
-            <div className="mt-1">{item.icon}</div>
-            <p className="leading-relaxed">{item.text}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <>
+      <PageHeader
+        eyebrow="Cyber Section"
+        title="Stay safe online"
+        icon={ShieldCheck}
+        description="Know the cyber laws that protect you, practise spotting attacks, and find the right tools when something goes wrong."
+      >
+        <a
+          href="tel:1930"
+          className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-3 font-semibold text-white shadow-md transition-colors hover:bg-red-700"
+        >
+          <Phone className="h-5 w-5" aria-hidden="true" />
+          Report fraud: 1930
+        </a>
+      </PageHeader>
+
+      {/* Law + insights */}
+      <section className="px-5 py-14 md:px-[60px] md:py-20">
+        <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-10">
+          <SectionTitle eyebrow="Know the law" title="Cyber law & IT Act essentials" />
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <CyberLaws />
+            <Reveal delay={0.1} className="flex flex-col gap-4 rounded-2xl bg-gray-100 p-6 md:p-8">
+              <h3 className="m-0 text-xl font-bold text-gray-800">Did you know?</h3>
+              <Stagger as="ul" className="m-0 flex list-none flex-col gap-3 p-0">
+                {INSIGHTS.map(({ icon: Icon, tone, text }) => (
+                  <StaggerItem as="li" key={text} className="flex items-start gap-3 rounded-xl bg-white p-3.5 text-[15px] text-gray-700">
+                    <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${tone}`} aria-hidden="true" />
+                    {text}
+                  </StaggerItem>
+                ))}
+                <StaggerItem as="li" className="flex items-start gap-3 rounded-xl bg-blue-600 p-3.5 text-[15px] text-white">
+                  <Phone className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Report anonymously at{' '}
+                    <a
+                      href="https://cybercrime.gov.in"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold underline underline-offset-2"
+                    >
+                      cybercrime.gov.in
+                    </a>{' '}
+                    or call <strong>1930</strong>.
+                  </span>
+                </StaggerItem>
+              </Stagger>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* Analytics */}
+      <section className="bg-blue-50 px-5 py-14 md:px-[60px] md:py-20">
+        <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-10">
+          <SectionTitle
+            eyebrow="The numbers"
+            title="Cybercrime analytics"
+            description="Category-wise breakdown of reported cybercrime in India."
+          />
+          <CyberCrimeStats />
+        </div>
+      </section>
+
+      {/* Practice */}
+      <section className="px-5 py-14 md:px-[60px] md:py-20">
+        <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-10">
+          <SectionTitle
+            eyebrow="Practice"
+            title="Train your instincts"
+            description="Work through realistic attack scenarios, then test what you have learned."
+          />
+          <ThreatSimulator />
+          <AwarenessQuiz />
+        </div>
+      </section>
+
+      {/* Tools */}
+      <section className="bg-gray-100 px-5 py-14 md:px-[60px] md:py-20">
+        <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-10">
+          <SectionTitle
+            eyebrow="Tools & resources"
+            title="Check before you click"
+            description="Free tools to verify links, files, emails and whether your data has leaked."
+          />
+          <CyberTools />
+        </div>
+      </section>
+    </>
   );
 }
-
-
-const cn = (...classes) => classes.filter(Boolean).join(' ');
-
-const Badge = forwardRef(
-  ({ className, variant = "default", ...props }, ref) => {
-    const baseClasses =
-      "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
-
-    const variantClasses = {
-      default: "bg-primary text-primary-foreground hover:bg-primary/80",
-      secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-      destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/80",
-      outline: "text-foreground",
-      ghost: "bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground",
-      cyber: "bg-red-500/20 text-red-400 border-red-500/30 hover:bg-red-500/30 hover:text-red-300",
-    };
-
-    return (
-      <motion.span
-        ref={ref}
-        className={cn(baseClasses, variantClasses[variant] || variantClasses.default, className)}
-        {...props}
-        whileHover={{ scale: 1.1 }}
-        transition={{ type: "spring", stiffness: 400 }}
-      />
-    );
-  }
-);
-
-Badge.displayName = "Badge";
-
-
-export function CyberSection(){
-  return (
-    // bg-gradient-to-br from-blue-100 via-voilet-100/30 to-blue-200
-    <div className="min-h-screen bg-gray-50 min-w-[90vw]  ">
-    <div className='min-w-full flex justify-between p-10 bg-blue-800/70'>
-      <div className='flex flex-col gap-y-5 items-start ml-5'>
-      <h1 className="text-3xl font-bold text-center text-white mb-12 flex items-center justify-center gap-3">
-        <ShieldAlert className="w-8 h-8 text-red-600" />
-        Cyber Section - Judiciary Portal
-      </h1>
-      <p className='text-white text-md ml-10 font-light max-w-[35%]'>Comprehensive cybersecurity resources and tools designed specifically for judicial officers and court personnel.</p>
-      </div>
-      <img src="https://plus.unsplash.com/premium_vector-1726498072933-f6112c1b1396?q=80&w=2154&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="image for cyber seq" className='max-h-[25%] w-[30%] rounded-3xl' />
-      </div>
-        
-      <div className="flex flex-col gap-y-10">
-  
-        {/* 2. Legal Information */}
-        <div className='flex flex-col mt-10 mx-5'>
-          <div className='flex flex-col items-start gap-y-5 mt-5'>
-            <h1 className='mx-10 text-4xl text-blue-600 font-extrabold '>Cyber Law & IT Act Essentials
-            </h1>
-            
-            <CyberLawCard/>
-          </div>
-            <h3 className="text-4xl font-bold text-blue-600 px-12 pt-4 mt-5  mb-4">Additional Insights</h3>
-          <div className='flex flex-col justify-center items-center'>
-            <AdditionalInsightsPanel/>
-          </div>
-        </div>
-
-        {/* 5. Cybercrime Statistics */}
-        <CyberAnalyticsPage/>
-        <div>
-        <div className="container mx-auto px-4">
-              <ThreatSimulator />
-            </div>
-        </div>
-
-
-        {/* 6. Tools & Resources */}
-        <div className="mx-auto">
-                <ToolsAndResources/>
-        </div>
-        
-      </div>
-
-    </div>
-  );
-};
-
-

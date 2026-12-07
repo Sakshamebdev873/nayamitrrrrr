@@ -1,231 +1,227 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FaChild, FaUsers, FaFemale, FaHandHoldingHeart, FaPeopleCarry } from 'react-icons/fa';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown, ExternalLink, LifeBuoy, Phone, X } from 'lucide-react';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Reveal, Stagger, StaggerItem } from '@/components/ui/Reveal';
+import { EASE } from '@/constants/motion';
+import { HELPLINES, QUICK_TIPS, SAFETY_GROUPS, WEB_LINKS } from '@/data/safetyResources';
 
-import { Phone, ShieldCheck, Mail, Globe, AlertTriangle } from 'lucide-react';
+const toTelHref = (number) => `tel:${number.replace(/[^0-9]/g, '')}`;
 
-function SafetyPlainPopup({ onClose }) {
+function EmergencyDialog({ onClose }) {
+  const closeRef = useRef(null);
+
+  // Escape closes; focus starts on the close button; page scroll is locked while open.
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [onClose]);
+
   return (
-    <div style={{
-      position: 'fixed',
-      top: 0, left: 0, width: '100%', height: '100vh',
-      backgroundColor: 'rgba(0, 0, 0, 0.6)',
-      zIndex: 9999,
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center'
-    }}>
-      <div style={{
-        backgroundColor: '#fefefe',
-        padding: '2rem',
-        borderRadius: '10px',
-        width: '90%',
-        maxWidth: '600px',
-        position: 'relative',
-        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
-        fontFamily: 'Arial, sans-serif',
-        maxHeight: '90vh',
-        overflowY: 'auto'
-      }}>
-        <button onClick={onClose} style={{
-          position: 'absolute',
-          top: '10px',
-          right: '15px',
-          background: 'transparent',
-          border: 'none',
-          fontSize: '1.8rem',
-          fontWeight: 'bold',
-          cursor: 'pointer',
-          color: '#444'
-        }}>×</button>
-
-        <h2 style={{ textAlign: 'center', marginBottom: '1rem' }}>🚨 Emergency Helplines</h2>
-        <ul style={{ lineHeight: '1.8', paddingLeft: '1rem' }}>
-          <li><strong>Police:</strong> 100</li>
-          <li><strong>Women Helpline:</strong> 1091</li>
-          <li><strong>Childline:</strong> 1098</li>
-          <li><strong>Senior Citizens:</strong> 14567</li>
-          <li><strong>National Emergency:</strong> 112</li>
-          <li><strong>Cyber Crime:</strong> 1930</li>
-          <li><strong>Mental Health (Kiran):</strong> 1800-599-0019</li>
+    <motion.div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+    >
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="emergency-title"
+        className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl md:p-8"
+        initial={{ opacity: 0, y: 24, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 24, scale: 0.97 }}
+        transition={{ duration: 0.3, ease: EASE }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute top-4 right-4 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800"
+        >
+          <X className="h-5 w-5" />
+        </button>
+        <h2 id="emergency-title" className="m-0 mb-5 flex items-center gap-2 text-2xl font-bold text-gray-800">
+          <Phone className="h-6 w-6 text-red-600" aria-hidden="true" />
+          Emergency helplines
+        </h2>
+        <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2">
+          {HELPLINES.map((h) => (
+            <li key={h.label}>
+              <a
+                href={toTelHref(h.number)}
+                className="flex items-center justify-between gap-3 rounded-xl bg-gray-100 px-4 py-3 transition-colors hover:bg-red-50"
+              >
+                <span className="text-sm text-gray-700">{h.label}</span>
+                <span className="font-bold text-red-600 tabular-nums">{h.number}</span>
+              </a>
+            </li>
+          ))}
         </ul>
-
-        <h3 style={{ marginTop: '1.5rem' }} className='font-xl font-bold font-mono'>🌐 Important Web Links</h3>
-        <ul style={{ lineHeight: '1.8', paddingLeft: '1rem'  }} >
-          <li className='text-blue-700 hover:underline'><a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" >Cyber Crime Reporting</a></li>
-          <li className='text-blue-700 hover:underline'><a href="http://ncw.nic.in" target="_blank" rel="noopener noreferrer" >National Commission for Women</a></li>
-          <li className='text-blue-700 hover:underline'><a href="https://www.childlineindia.org" target="_blank" rel="noopener noreferrer">Childline India Foundation</a></li>
-          <li className='text-blue-700 hover:underline'><a href="https://nhrc.nic.in/complaints" target="_blank" rel="noopener noreferrer">Human Rights Complaint</a></li>
-          <li className='text-blue-700 hover:underline'><a href="https://www.mha.gov.in" target="_blank" rel="noopener noreferrer">Ministry of Home Affairs</a></li>
-          <li className='text-blue-700 hover:underline'><a href="https://consumerhelpline.gov.in" target="_blank" rel="noopener noreferrer">Consumer Complaints</a></li>
+        <h3 className="m-0 mt-6 mb-3 text-lg font-bold text-gray-800">Important web links</h3>
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {WEB_LINKS.map((l) => (
+            <li key={l.href}>
+              <a
+                href={l.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium text-blue-700 hover:underline"
+              >
+                {l.label}
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
         </ul>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
-
-
-const safetyData = [
-  {
-    key: "women",
-    link: 'http://ncw.nic.in',
-    title: "Women's Safety",
-    tips: [
-      "Avoid isolated areas at night.",
-      "Use verified ride-sharing apps with tracking.",
-      "Carry a personal safety alarm or pepper spray.",
-      "Keep emergency contacts on speed dial.",
-      "Be aware of surroundings and trust your instincts."
-    ],
-    helpline:1091,
-    icon: <FaFemale className="text-pink-500 text-3xl" />
-  },
-  {
-    key: "children",
-    link: 'http://ncw.nic.in',
-    title: "Child Safety",
-    tips: [
-      "Teach children about 'stranger danger'.",
-      "Monitor internet usage and parental controls.",
-      "Ensure safe pickup and drop from school.",
-      "Educate about emergency contact numbers.",
-      "Use child locks and safety gates at home."
-    ],
-    helpline:1098,
-    icon: <FaChild className="text-yellow-500 text-3xl" />
-  },
-  {
-    key: "elderly",
-    link: 'http://ncw.nic.in',
-    title: "Elderly Safety",
-    tips: [
-      "Install handrails and non-slip mats at home.",
-      "Ensure regular medical check-ups.",
-      "Avoid keeping large cash at home.",
-      "Have emergency numbers nearby.",
-      "Educate on fraud/scam awareness."
-    ],
-    helpline:14567,
-    icon: <FaHandHoldingHeart className="text-green-600 text-3xl" />
-  },
-  {
-    key: "allGenders",
-    link: 'http://ncw.nic.in',
-    title: "General Safety for All Genders",
-    tips: [
-      "Stay informed about local safety alerts.",
-      "Practice digital safety and privacy online.",
-      "Know self-defense basics.",
-      "Report harassment and abuse immediately.",
-      "Be respectful and promote inclusivity."
-    ],
-    helpline:112,
-    icon: <FaUsers className="text-blue-500 text-3xl" />
-  },
-  {
-    key: "communities",
-    link: 'http://ncw.nic.in',
-    title: "Ethnic Communities",
-    tips: [
-      "Report discrimination or hate speech promptly.",
-      "Participate in local community support groups.",
-      "Educate children about their rights.",
-      "Access legal support if treated unfairly.",
-      "Preserve cultural identity with confidence."
-    ],
-    helpline:`011-24364271`,
-    icon: <FaPeopleCarry className="text-purple-600 text-3xl" />
-  }
-];
-
-function SafetyCard({ title, icon, tips, helpline, link, isOpen, onToggle }) {
+function SafetyCard({ group, isOpen, onToggle }) {
+  const Icon = group.icon;
+  const panelId = `safety-${group.key}`;
   return (
-    <div
-      className="bg-white rounded-xl shadow-lg p-5 hover:shadow-xl cursor-pointer transition"
-      onClick={onToggle}
+    <StaggerItem
+      className={`overflow-hidden rounded-2xl bg-white shadow-[0_4px_12px_rgba(0,0,0,0.08)] ring-1 transition-shadow hover:shadow-[0_12px_24px_rgba(30,64,175,0.12)] ${
+        isOpen ? 'ring-blue-300' : 'ring-gray-100'
+      }`}
     >
-      <div className="flex items-center gap-4 mb-2">
-        {icon}
-        <h2 className="text-xl font-semibold text-gray-700">{title}</h2>
-      </div>
-
-      <div className='flex justify-end mr-5'>
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          className="text-blue-900 text-sm hover:underline"
-        >
-          Go visit
-        </a>
-      </div>
-
-      <AnimatePresence>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        className="flex w-full items-center gap-4 p-5 text-left"
+      >
+        <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${group.tone}`}>
+          <Icon aria-hidden="true" />
+        </span>
+        <span className="flex flex-1 flex-col">
+          <span className="text-lg font-bold text-gray-800">{group.title}</span>
+          <span className="text-sm text-gray-500">Helpline {group.helpline}</span>
+        </span>
+        <ChevronDown
+          className={`h-5 w-5 shrink-0 text-gray-400 transition-transform duration-300 ${isOpen ? 'rotate-180 text-blue-600' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+      <AnimatePresence initial={false}>
         {isOpen && (
-          <motion.ul
-            className="mt-3 space-y-2 text-sm text-gray-600 list-disc list-inside"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.4 }}
+          <motion.div
+            id={panelId}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE }}
+            className="overflow-hidden"
           >
-            {tips.map((tip, idx) => (
-              <li key={idx}>{tip}</li>
-            ))}
-            <div className='flex justify-end'>
-              <h3 className='font-bold font-mono'>Helpline: {helpline}</h3>
+            <div className="flex flex-col gap-4 border-t border-gray-100 px-5 pt-4 pb-5">
+              <ul className="m-0 list-disc space-y-1.5 pl-5 text-[15px] text-gray-700 marker:text-blue-500">
+                {group.tips.map((tip) => (
+                  <li key={tip}>{tip}</li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={toTelHref(group.helpline)}
+                  className="inline-flex items-center gap-2 rounded-lg bg-red-50 px-3.5 py-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
+                >
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  Call {group.helpline}
+                </a>
+                <a
+                  href={group.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3.5 py-2 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100"
+                >
+                  Official website
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
-          </motion.ul>
+          </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </StaggerItem>
   );
 }
 
-export default function SafetyHub() {
-  const [showPopup, setShowPopup] = useState(false);
-  const [openCardIndex, setOpenCardIndex] = useState(null); // <-- New state
+export default function SafetyHubPage() {
+  const [showDialog, setShowDialog] = useState(false);
+  const [openKey, setOpenKey] = useState(null);
+  const closeDialog = useCallback(() => setShowDialog(false), []);
 
   return (
     <>
-      <div className='relative h-[800px]'>
-        <div className="p-6 max-w-6xl mx-auto space-y-6">
-          <h1 className="text-3xl font-bold text-center text-blue-800 mb-10">Safety Hub</h1>
+      <PageHeader
+        eyebrow="Safety Hub"
+        title="Stay safe, get help fast"
+        icon={LifeBuoy}
+        description="Practical safety tips and official helplines for women, children, seniors and every community."
+      >
+        <motion.button
+          type="button"
+          onClick={() => setShowDialog(true)}
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="relative inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-3 font-semibold text-white shadow-md transition-colors hover:bg-red-700"
+        >
+          <span className="absolute inset-0 animate-ping rounded-xl bg-red-400 opacity-20" aria-hidden="true" />
+          <Phone className="relative h-5 w-5" aria-hidden="true" />
+          <span className="relative">Emergency contacts</span>
+        </motion.button>
+      </PageHeader>
 
-          <div className='flex justify-between mx-10'>
-            <div className='flex flex-col justify-start'>
-              <h1 className='text-2xl font-bold font-serif mb-5'>Quick Tips for Everyone</h1>
-              <ul className='list-disc list-inside space-y-3'>
-                <li>Keep emergency contacts on speed dial.</li>
-                <li>Share your live location with trusted contacts while traveling alone.</li>
-                <li>Stay updated on new scams via government or verified channels.</li>
-              </ul>
-
-              <button
-                className='bg-red-700 text-white px-1 py-2 font-bold max-w-[50%] rounded-xl hover:bg-red-500 transition-all duration-300 scale-105 m-5'
-                onClick={() => setShowPopup(true)}
-              >
-                <Phone className='mr-3 inline-block' />Emergency Contacts
-              </button>
-
-              {showPopup && <SafetyPlainPopup onClose={() => setShowPopup(false)} />}
+      <section className="px-5 py-12 md:px-[60px] md:py-16">
+        <div className="mx-auto grid w-full max-w-[1320px] grid-cols-1 gap-10 lg:grid-cols-12">
+          <Reveal className="flex flex-col gap-5 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
+            <h2 className="m-0 text-2xl font-bold text-gray-800">Quick tips for everyone</h2>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {QUICK_TIPS.map((tip, i) => (
+                <li key={tip} className="flex gap-3 rounded-xl bg-gray-100 p-4 text-gray-700">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+                    {i + 1}
+                  </span>
+                  {tip}
+                </li>
+              ))}
+            </ul>
+            <div className="rounded-xl bg-blue-600 p-5 text-white">
+              <p className="m-0 text-sm font-medium opacity-90">In immediate danger?</p>
+              <a href="tel:112" className="mt-1 block text-3xl font-extrabold tracking-tight hover:underline">
+                Call 112
+              </a>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="flex flex-col justify-end max-w-[40%] gap-6 absolute right-5 top-10">
-            {safetyData.map((card, index) => (
+          <Stagger className="flex flex-col gap-4 lg:col-span-8">
+            {SAFETY_GROUPS.map((group) => (
               <SafetyCard
-                key={card.key}
-                {...card}
-                isOpen={openCardIndex === index}
-                onToggle={() => setOpenCardIndex(openCardIndex === index ? null : index)}
+                key={group.key}
+                group={group}
+                isOpen={openKey === group.key}
+                onToggle={() => setOpenKey((k) => (k === group.key ? null : group.key))}
               />
             ))}
-          </div>
+          </Stagger>
         </div>
-      </div>
+      </section>
+
+      <AnimatePresence>{showDialog && <EmergencyDialog onClose={closeDialog} />}</AnimatePresence>
     </>
   );
 }

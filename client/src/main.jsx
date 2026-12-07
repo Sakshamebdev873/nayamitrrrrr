@@ -1,15 +1,16 @@
-// import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
-import { BrowserRouter } from 'react-router'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'sonner';
+import './index.css';
+import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(
-
-<>
-    <Toaster richColors position="top-center" />
-    <App />
-</>
-
-)
+  <StrictMode>
+    {/* Respect the OS "reduce motion" setting for every framer-motion animation. */}
+    <MotionConfig reducedMotion="user">
+      <Toaster richColors position="top-center" />
+      <App />
+    </MotionConfig>
+  </StrictMode>,
+);

@@ -1,391 +1,231 @@
-import React, { useEffect, useState } from "react";
-import { Form, useActionData, useNavigation} from "react-router";
-import customFetch from "../utils/customFetch";
-import { toast } from "sonner";
-import { useParams, useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, FileText, ListChecks, FileSearch, RotateCw } from 'lucide-react';
+import { useState } from 'react';
+import { Form, Link, useActionData, useLocation, useNavigation, useParams } from 'react-router';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Briefcase, FileSearch, FileText, ListChecks, RotateCw } from 'lucide-react';
+import { toast } from 'sonner';
+import apiClient from '@/api/apiClient';
+import { getErrorMessage } from '@/utils/getErrorMessage';
+import { CASE_STAGES, CASE_TYPES, JURISDICTIONS, USER_ROLES } from '@/data/caseOptions';
+import { ROUTES } from '@/constants/routes';
+import { Field } from '@/components/ui/Field';
+import { Markdown } from '@/components/ui/Markdown';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EASE } from '@/constants/motion';
 
 export const action = async ({ request }) => {
-  const formdata = await request.formData();
-  const data = Object.fromEntries(formdata);
+  const data = Object.fromEntries(await request.formData());
   try {
-    const res = await customFetch.post("/caseHelper", data);
-    toast.success("Successfully Generated the Case Guide");
-    console.log(res);
-    return res.data;
+    const res = await apiClient.post('/caseHelper', data);
+    toast.success('Your case guide is ready');
+    return { guide: res.data };
   } catch (error) {
-    toast.error("Error in Generating Case Guide....");
-    console.log(error);
-    return error;
+    // Previously the raw error object was returned, which the page treated as a
+    // successful result and rendered an empty guide.
+    return { error: getErrorMessage(error, 'Could not generate the case guide. Please try again.') };
   }
 };
 
-const formatMarkdownText = (text) => {
-  return text.split(/\*\*(.*?)\*\*/g).map((part, index) =>
-    index % 2 === 1 ? <strong key={index}>{part}</strong> : part
+const TABS = [
+  { id: 'procedure', label: 'Procedure', heading: 'Legal procedure roadmap', icon: FileText },
+  { id: 'nextMoves', label: 'Next steps', heading: 'Recommended next steps', icon: ListChecks },
+  { id: 'assistingDocuments', label: 'Documents', heading: 'Key supporting documents', icon: FileSearch },
+];
+
+const EMPTY_FORM = { caseType: '', caseStage: '', jurisdiction: '', userRole: '', caseFacts: '' };
+
+function Options({ options, placeholder }) {
+  return (
+    <>
+      <option value="">{placeholder}</option>
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </>
   );
-};
+}
 
-const RenderMarkdown = ({ content }) => {
-  if (!content) return null;
+function GuideView({ guide, onReset }) {
+  const [activeTab, setActiveTab] = useState(TABS[0].id);
+  const tab = TABS.find((t) => t.id === activeTab);
 
-  return content.split('\n').map((line, i) => {
-    const trimmed = line.trim();
+  return (
+    <motion.div
+      key="results"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -16 }}
+      transition={{ duration: 0.4, ease: EASE }}
+      className="overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_rgba(30,64,175,0.12)] ring-1 ring-gray-100"
+    >
+      <div role="tablist" aria-label="Case guide sections" className="flex overflow-x-auto border-b border-gray-200">
+        {TABS.map(({ id, label, icon: Icon }) => {
+          const isActive = id === activeTab;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(id)}
+              className={`relative flex shrink-0 items-center gap-2 px-5 py-4 font-medium transition-colors md:px-7 ${
+                isActive ? 'text-blue-700' : 'text-gray-500 hover:text-blue-700'
+              }`}
+            >
+              <Icon className="h-5 w-5" aria-hidden="true" />
+              {label}
+              {isActive && (
+                <motion.span layoutId="case-tab-underline" className="absolute inset-x-0 bottom-0 h-0.5 bg-blue-600" />
+              )}
+            </button>
+          );
+        })}
+      </div>
 
-    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-      const itemText = trimmed.slice(2);
-      return (
-        <motion.li
-          key={i}
-          className="flex items-start mb-2"
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: i * 0.05 }}
+      <div className="min-h-[360px] p-6 md:p-8" role="tabpanel">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2 }}
+          >
+            <h2 className="m-0 mb-5 flex items-center gap-3 text-xl font-bold text-gray-800 md:text-2xl">
+              <tab.icon className="h-6 w-6 text-blue-600" aria-hidden="true" />
+              {tab.heading}
+            </h2>
+            <Markdown>{guide[activeTab]}</Markdown>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <div className="flex flex-wrap justify-center gap-3 border-t border-gray-200 bg-gray-50 p-5">
+        <motion.button
+          type="button"
+          onClick={onReset}
+          whileTap={{ scale: 0.97 }}
+          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-medium text-white shadow-sm transition-colors hover:bg-blue-700"
         >
-          <ChevronRight className="text-[#3c32b5] w-5 h-5 mt-0.5 mr-2 flex-shrink-0" />
-          <span>{formatMarkdownText(itemText)}</span>
-        </motion.li>
-      );
-    }
+          <RotateCw className="h-4 w-4" aria-hidden="true" />
+          Start a new case
+        </motion.button>
+      </div>
+    </motion.div>
+  );
+}
 
-    if (trimmed === '') return <br key={i} />;
-
-    return (
-      <motion.p
-        key={i}
-        className="mb-3"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: i * 0.05 }}
-      >
-        {formatMarkdownText(trimmed)}
-      </motion.p>
-    );
-  });
-};
-
-const CaseHelper = () => {
+export default function CaseHelperPage() {
+  const { userId } = useParams();
   const navigation = useNavigation();
-  const { id } = useParams();
   const actionData = useActionData();
-  const [activeTab, setActiveTab] = useState('procedure');
-  const location = useLocation();
-  const { caseId, fullCase } = location.state || {};
-  
-  // State for form fields
-  const [formData, setFormData] = useState({
-    caseType: '',
-    caseStage: '',
-    jurisdiction: '',
-    userRole: '',
-    caseFacts: ''
-  });
+  const { state } = useLocation();
+  const fullCase = state?.fullCase;
+  const isSubmitting = navigation.state === 'submitting';
 
-  // Populate form with existing case data if available
-  useEffect(() => {
-    if (fullCase) {
-      setFormData({
-        caseType: fullCase.caseType || '',
-        caseStage: fullCase.caseStage || '',
-        jurisdiction: fullCase.jurisdiction || '',
-        userRole: fullCase.userRole || '',
-        caseFacts: fullCase.caseFacts || ''
-      });
-    }
-  }, [fullCase]);
+  const [formData, setFormData] = useState(() =>
+    fullCase ? Object.fromEntries(Object.keys(EMPTY_FORM).map((k) => [k, fullCase[k] ?? ''])) : EMPTY_FORM,
+  );
+  // Lets "Start a new case" go back to the form without a full page reload.
+  const [dismissedGuide, setDismissedGuide] = useState(null);
+  const guide = actionData?.guide && actionData.guide !== dismissedGuide ? actionData.guide : null;
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
+  const handleChange = (e) => setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
-  const tabVariants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -10 }
+  const handleResetCase = () => {
+    setDismissedGuide(actionData?.guide ?? null);
+    setFormData(EMPTY_FORM);
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="max-w-6xl mx-auto">
-        <motion.h1 
-          className="text-3xl font-bold text-[#3c32b5] text-center mb-8"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
+    <>
+      <PageHeader
+        eyebrow="Case Helper"
+        title={guide ? 'Your case guide' : fullCase ? 'Revise your case' : 'Tell us about your case'}
+        icon={Briefcase}
+        description="Get a step-by-step roadmap, your next moves and the documents you will need."
+      >
+        <Link
+          to={ROUTES.caseHistory(userId)}
+          className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 font-medium text-blue-700 shadow-sm transition-colors hover:bg-blue-50"
         >
-          {actionData ? 'Your Case Guide' : fullCase ? 'Update Case Guide' : 'Step 1: Enter the Case Data'}
-        </motion.h1>
-        
-        <AnimatePresence mode="wait">
-          {actionData ? (
-            <motion.div
-              key="results"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="bg-white rounded-xl shadow-lg overflow-hidden"
-            >
-              {/* Tab Navigation */}
-              <div className="flex border-b border-gray-200">
-                {[
-                  { id: 'procedure', icon: <FileText className="w-5 h-5 mr-2" />, label: 'Procedure' },
-                  { id: 'nextMoves', icon: <ListChecks className="w-5 h-5 mr-2" />, label: 'Next Steps' },
-                  { id: 'assistingDocuments', icon: <FileSearch className="w-5 h-5 mr-2" />, label: 'Documents' }
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    className={`flex items-center py-4 px-6 font-medium transition-colors ${activeTab === tab.id ? 'text-[#3c32b5] border-b-2 border-[#3c32b5]' : 'text-gray-500 hover:text-[#3c32b5]'}`}
-                    onClick={() => setActiveTab(tab.id)}
-                  >
-                    {tab.icon}
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-              
-              {/* Tab Content */}
-              <div className="p-8 min-h-[500px]">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeTab}
-                    variants={tabVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="exit"
-                    transition={{ duration: 0.2 }}
-                    className="prose max-w-none"
-                  >
-                    {activeTab === 'procedure' && (
-                      <>
-                        <h2 className="text-2xl font-bold text-[#3c32b5] mb-6 flex items-center">
-                          <FileText className="mr-3" />
-                          Legal Procedure Roadmap
-                        </h2>
-                        <ul className="space-y-3 pl-0">
-                          <RenderMarkdown content={actionData.procedure} />
-                        </ul>
-                      </>
-                    )}
-                    
-                    {activeTab === 'nextMoves' && (
-                      <>
-                        <h2 className="text-2xl font-bold text-[#3c32b5] mb-6 flex items-center">
-                          <ListChecks className="mr-3" />
-                          Recommended Next Steps
-                        </h2>
-                        <ul className="space-y-3 pl-0">
-                          <RenderMarkdown content={actionData.nextMoves} />
-                        </ul>
-                      </>
-                    )}
-                    
-                    {activeTab === 'assistingDocuments' && (
-                      <>
-                        <h2 className="text-2xl font-bold text-[#3c32b5] mb-6 flex items-center">
-                          <FileSearch className="mr-3" />
-                          Key Supporting Documents
-                        </h2>
-                        <ul className="space-y-3 pl-0">
-                          <RenderMarkdown content={actionData.assistingDocuments} />
-                        </ul>
-                      </>
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-              
-              <div className="p-6 border-t border-gray-200 flex justify-center">
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex items-center px-6 py-3 bg-[#3c32b5] text-white rounded-lg font-medium shadow-md hover:bg-[#2a2480] transition-colors"
-                  onClick={() => window.location.reload()}
-                >
-                  <RotateCw className="mr-2" />
-                  Start New Case
-                </motion.button>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="form"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8 mt-10"
-            >
-              <Form method="POST" className="space-y-6">
-                <h1 className="text-2xl font-bold text-[#3c32b5] text-center mb-4">
-                  {fullCase ? 'Update Case Details' : 'Initialize the Case'}
-                </h1>
+          View case history
+        </Link>
+      </PageHeader>
 
-                <input
-                  type="text"
-                  name="userId"
-                  id="userId"
-                  value={id}
-                  hidden
-                  readOnly
-                />
+      <section className="px-5 py-10 md:px-[60px] md:py-14">
+        <div className="mx-auto w-full max-w-4xl">
+          <AnimatePresence mode="wait">
+            {guide ? (
+              <GuideView key="guide" guide={guide} onReset={handleResetCase} />
+            ) : (
+              <motion.div
+                key="form"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ duration: 0.4, ease: EASE }}
+                className="mx-auto max-w-2xl rounded-2xl bg-white p-6 shadow-[0_20px_50px_rgba(30,64,175,0.12)] ring-1 ring-gray-100 md:p-8"
+              >
+                <Form method="post" className="flex flex-col gap-5">
+                  <input type="hidden" name="userId" value={userId} />
+                  {state?.caseId && <input type="hidden" name="caseId" value={state.caseId} />}
 
-                {caseId && (
-                  <input
-                    type="text"
-                    name="caseId"
-                    id="caseId"
-                    value={caseId}
-                    hidden
-                    readOnly
-                  />
-                )}
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <Field as="select" label="Case type" name="caseType" value={formData.caseType} onChange={handleChange} required>
+                      <Options options={CASE_TYPES} placeholder="Select a case type" />
+                    </Field>
+                    <Field as="select" label="Case stage" name="caseStage" value={formData.caseStage} onChange={handleChange} required>
+                      <Options options={CASE_STAGES} placeholder="Select a case stage" />
+                    </Field>
+                    <Field
+                      as="select"
+                      label="Jurisdiction"
+                      name="jurisdiction"
+                      value={formData.jurisdiction}
+                      onChange={handleChange}
+                      required
+                    >
+                      <Options options={JURISDICTIONS} placeholder="Select a jurisdiction" />
+                    </Field>
+                    <Field as="select" label="Representation" name="userRole" value={formData.userRole} onChange={handleChange} required>
+                      <Options options={USER_ROLES} placeholder="Select representation" />
+                    </Field>
+                  </div>
 
-                {/* Case Type */}
-                <div>
-                  <label htmlFor="caseType" className="block text-sm font-medium text-gray-700 mb-1">
-                    Case Type
-                  </label>
-                  <select
-                    name="caseType"
-                    id="caseType"
-                    value={formData.caseType}
-                    onChange={handleInputChange}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-                  >
-                    <option value="">Select a case type</option>
-                    <option value="Eviction">Eviction</option>
-                    <option value="Property Dispute">Property Dispute</option>
-                    <option value="Divorce">Divorce</option>
-                    <option value="Child Custody">Child Custody</option>
-                    <option value="Domestic Violence">Domestic Violence</option>
-                    <option value="Cheque Bounce">Cheque Bounce</option>
-                    <option value="Consumer Complaint">Consumer Complaint</option>
-                    <option value="RTI Appeal">RTI Appeal</option>
-                    <option value="Criminal Complaint">Criminal Complaint</option>
-                    <option value="Civil Suit">Civil Suit</option>
-                    <option value="Bail Application">Bail Application</option>
-                    <option value="Maintenance">Maintenance</option>
-                    <option value="Inheritance Dispute">Inheritance Dispute</option>
-                    <option value="Service Matter">Service Matter</option>
-                    <option value="Writ Petition">Writ Petition</option>
-                    <option value="Appeal">Appeal</option>
-                    <option value="Defamation">Defamation</option>
-                    <option value="Land Acquisition">Land Acquisition</option>
-                  </select>
-                </div>
-
-                {/* Case Stage */}
-                <div>
-                  <label htmlFor="caseStage" className="block text-sm font-medium text-gray-700 mb-1">
-                    Case Stage
-                  </label>
-                  <select
-                    name="caseStage"
-                    id="caseStage"
-                    value={formData.caseStage}
-                    onChange={handleInputChange}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-                  >
-                    <option value="">Select a case stage</option>
-                    <option value="new_case">New Case</option>
-                    <option value="pre_filing">Pre-filing</option>
-                    <option value="filed">Filed</option>
-                    <option value="discovery">Discovery</option>
-                    <option value="trial_scheduled">Trial Scheduled</option>
-                    <option value="judgment_issued">Judgment Issued</option>
-                    <option value="appeal_started">Appeal Started</option>
-                    <option value="appeal_pending">Appeal Pending</option>
-                    <option value="appeal_decided">Appeal Decided</option>
-                  </select>
-                </div>
-
-                {/* Jurisdiction */}
-                <div>
-                  <label htmlFor="jurisdiction" className="block text-sm font-medium text-gray-700 mb-1">
-                    Jurisdiction
-                  </label>
-                  <select
-                    name="jurisdiction"
-                    id="jurisdiction"
-                    value={formData.jurisdiction}
-                    onChange={handleInputChange}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-                  >
-                    <option value="">Select a jurisdiction</option>
-                    <option value="District Court">District Court</option>
-                    <option value="Sessions Court">Sessions Court</option>
-                    <option value="High Court">High Court</option>
-                    <option value="Supreme Court">Supreme Court</option>
-                    <option value="Consumer Court">Consumer Court</option>
-                    <option value="Family Court">Family Court</option>
-                    <option value="Civil Court">Civil Court</option>
-                    <option value="Criminal Court">Criminal Court</option>
-                    <option value="Tribunal">Tribunal</option>
-                    <option value="Lok Adalat">Lok Adalat</option>
-                    <option value="Labour Court">Labour Court</option>
-                    <option value="Motor Accident Claims Tribunal">Motor Accident Claims Tribunal</option>
-                    <option value="Revenue Court">Revenue Court</option>
-                    <option value="RTI Authority">RTI Authority</option>
-                  </select>
-                </div>
-
-                {/* Representation Type */}
-                <div>
-                  <label htmlFor="userRole" className="block text-sm font-medium text-gray-700 mb-1">
-                    Representation Type
-                  </label>
-                  <select
-                    name="userRole"
-                    id="userRole"
-                    value={formData.userRole}
-                    onChange={handleInputChange}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
-                  >
-                    <option value="">Select representation</option>
-                    <option value="self_represented">Self-Represented</option>
-                    <option value="lawyer_assisted">Lawyer-Assisted</option>
-                  </select>
-                </div>
-
-                {/* Case Description */}
-                <div>
-                  <label htmlFor="caseFacts" className="block text-sm font-medium text-gray-700 mb-1">
-                    Case Description
-                  </label>
-                  <textarea
-                    id="caseFacts"
+                  <Field
+                    as="textarea"
+                    label="Case description"
                     name="caseFacts"
-                    value={formData.caseFacts}
-                    onChange={handleInputChange}
-                    placeholder="Enter detailed case facts here"
-                    required
-                    className="w-full p-3 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                     rows={6}
+                    value={formData.caseFacts}
+                    onChange={handleChange}
+                    placeholder="What happened, when, who is involved, and what you want to achieve."
+                    required
                   />
-                </div>
 
-                {/* Submit Button */}
-                <div className="flex justify-center pt-4">
-                  <button
+                  {actionData?.error && (
+                    <p role="alert" className="m-0 rounded-lg bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">
+                      {actionData.error}
+                    </p>
+                  )}
+
+                  <motion.button
                     type="submit"
-                    className="bg-[#3c32b5] hover:bg-[#2b2799] text-white font-semibold py-3 px-8 rounded-lg transition duration-300"
+                    disabled={isSubmitting}
+                    whileTap={{ scale: 0.98 }}
+                    className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-wait disabled:opacity-70"
                   >
-                    {navigation.state === "submitting" 
-                      ? fullCase ? "Updating..." : "Generating..." 
-                      : fullCase ? "Update Guide" : "Generate Guide"}
-                  </button>
-                </div>
-              </Form>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
+                    {isSubmitting && <RotateCw className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                    {isSubmitting ? 'Generating your guide…' : 'Generate guide'}
+                  </motion.button>
+                </Form>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </section>
+    </>
   );
-};
-
-export default CaseHelper;
+}

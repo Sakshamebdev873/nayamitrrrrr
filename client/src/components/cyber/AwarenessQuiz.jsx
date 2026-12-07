@@ -1,310 +1,157 @@
-import { useState } from "react";
-import {  AnimatePresence } from "framer-motion";
-import Confetti from "react-confetti";
-import { CheckCircle, XCircle, AlertTriangle } from "lucide-react";
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import Confetti from 'react-confetti';
+import { CheckCircle2, RotateCw, ShieldQuestion, Trophy, XCircle } from 'lucide-react';
+import { EASE } from '@/constants/motion';
+import { CYBER_QUIZ_QUESTIONS } from '@/data/cyberQuizQuestions';
 
-// Utility function
-const cn = (...classes) => classes.filter(Boolean).join(' ');
+export function AwarenessQuiz() {
+  const [step, setStep] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [feedback, setFeedback] = useState(null); // 'correct' | 'wrong' | null
+  const total = CYBER_QUIZ_QUESTIONS.length;
+  const done = step >= total;
+  const section = CYBER_QUIZ_QUESTIONS[step];
 
-// ✅ Renamed to avoid conflict
-const AnimatedBadge = ({ className, variant = "default", ...props }) => {
-  const baseClasses =
-    "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2";
-
-  const variantClasses = {
-    default: "bg-primary text-primary-foreground hover:bg-primary/80",
-    secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-    destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/80",
-    outline: "text-foreground",
-    ghost: "bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground",
-    cyber: "bg-red-500/20 text-red-400 border-red-500/30 hover:bg-red-500/30 hover:text-red-300",
-  };
-
-  return (
-    <motion.span
-      className={cn(baseClasses, variantClasses[variant] || variantClasses.default, className)}
-      {...props}
-      whileHover={{ scale: 1.1 }}
-      transition={{ type: "spring", stiffness: 400 }}
-    />
-  );
-};
-
-// ✅ Renamed to avoid conflict
-const MotionButton = ({ label = "Check", onClick, disabled }) => {
-  return (
-    <motion.button
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      transition={{ type: "spring", stiffness: 300 }}
-      onClick={onClick}
-      disabled={disabled}
-      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-yellow-500 text-white font-semibold shadow-lg hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-yellow-400 disabled:opacity-50"
-    >
-      <AlertTriangle className="w-5 h-5" />
-      {label}
-    </motion.button>
-  );
-};
-
-const sections = [
-  {
-    title: "🔐 Strong Passwords",
-    content: "Use a mix of uppercase, lowercase, numbers, and symbols. Avoid using common words or birthdays.",
-    question: "Which of the following is a strong password?",
-    options: ["password123", "qwerty", "M$7vR@2025", "john123"],
-    answer: "M$7vR@2025",
-  },
-  {
-    title: "🎣 Phishing Attacks",
-    content: "Phishing is a method used to trick you into giving up sensitive info. Always verify links and senders.",
-    question: "Which email is likely a phishing attempt?",
-    options: [
-      "support@yourbank.com",
-      "security@paypal.com",
-      "clickme@freemoney.ru",
-      "info@university.edu"
-    ],
-    answer: "clickme@freemoney.ru",
-  },
-  {
-    title: "🧠 Social Engineering",
-    content: "Hackers manipulate human psychology to gain access. Never share OTPs or passwords—even with 'official' callers.",
-    question: "What should you do if someone claiming to be IT support asks for your password?",
-    options: [
-      "Share if they sound convincing",
-      "Refuse and report to IT",
-      "Say it’s on a sticky note",
-      "Ignore the question"
-    ],
-    answer: "Refuse and report to IT",
-  },
-  {
-    title: "💻 Two-Factor Authentication",
-    content: "Two-factor authentication adds an extra layer of security. Always enable it wherever possible.",
-    question: "Why should you enable two-factor authentication?",
-    options: [
-      "It makes login faster",
-      "It adds an extra layer of security",
-      "It’s required by some websites",
-      "It’s a waste of time"
-    ],
-    answer: "It adds an extra layer of security",
-  },
-  {
-    title: "🌐 Safe Browsing",
-    content: "Use HTTPS websites and be cautious when downloading files. Only download from trusted sources.",
-    question: "Which of the following is a sign that a website is secure?",
-    options: [
-      "The website has a padlock symbol in the address bar",
-      "The website has no ads",
-      "The website loads quickly",
-      "The website is listed on Google"
-    ],
-    answer: "The website has a padlock symbol in the address bar",
-  },
-  {
-    title: "🔒 Encryption",
-    content: "Encryption is a way to secure your data by converting it into unreadable format, which can only be decrypted with a key.",
-    question: "Why is encryption important for online communication?",
-    options: [
-      "It prevents data from being accessed by unauthorized users",
-      "It makes the internet faster",
-      "It stops hackers from creating new accounts",
-      "It ensures emails arrive quickly"
-    ],
-    answer: "It prevents data from being accessed by unauthorized users",
-  },
-  {
-    title: "💼 Work-from-Home Security",
-    content: "When working remotely, ensure your network is secure and avoid using public Wi-Fi for sensitive tasks.",
-    question: "What’s the best way to secure your Wi-Fi network at home?",
-    options: [
-      "Use a strong password and WPA3 encryption",
-      "Leave it open for easier access",
-      "Use the default password provided by the router",
-      "Only allow access from one device"
-    ],
-    answer: "Use a strong password and WPA3 encryption",
-  },
-  {
-    title: "📱 Mobile Security",
-    content: "Mobile devices can be a target for malware and data theft. Always use a PIN and enable app permissions carefully.",
-    question: "What is the best way to secure your smartphone?",
-    options: [
-      "Set a strong PIN or fingerprint lock",
-      "Turn off the screen lock to make it easier to access",
-      "Download apps from any source",
-      "Share your phone password with trusted contacts"
-    ],
-    answer: "Set a strong PIN or fingerprint lock",
-  },
-  {
-    title: "🛡️ Data Privacy",
-    content: "Protect your personal information by controlling which data you share and being mindful of privacy settings.",
-    question: "How can you protect your personal data on social media?",
-    options: [
-      "Share everything with everyone",
-      "Use privacy settings to control who can see your posts",
-      "Leave your account open for all to see",
-      "Never post anything"
-    ],
-    answer: "Use privacy settings to control who can see your posts",
-  },
-  {
-    title: "⚡ Cyber Threats Awareness",
-    content: "Cyber threats are constantly evolving. Stay updated on the latest security news and implement the best practices.",
-    question: "Which of the following is considered a cyber threat?",
-    options: [
-      "Phishing emails",
-      "Downloading software from trusted sources",
-      "Using a strong password",
-      "Keeping software up-to-date"
-    ],
-    answer: "Phishing emails",
-  }
-];
-
-export function Awareness() {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [selectedOption, setSelectedOption] = useState(null);
-  const [isCorrect, setIsCorrect] = useState(null);
-  const [showConfetti, setShowConfetti] = useState(false);
-
-  const totalSteps = sections.length;
-
-  const handleSubmit = () => {
-    if (selectedOption === sections[currentStep].answer) {
-      setIsCorrect(true);
+  const handleCheckAnswer = () => {
+    if (selected === section.answer) {
+      setFeedback('correct');
       setTimeout(() => {
-        const isLast = currentStep + 1 === totalSteps;
-        if (isLast) setShowConfetti(true);
-        setCurrentStep((prev) => prev + 1);
-        setSelectedOption(null);
-        setIsCorrect(null);
-      }, 1000);
+        setStep((s) => s + 1);
+        setSelected(null);
+        setFeedback(null);
+      }, 900);
     } else {
-      setIsCorrect(false);
+      setFeedback('wrong');
     }
   };
 
+  const handleRestart = () => {
+    setStep(0);
+    setSelected(null);
+    setFeedback(null);
+  };
+
   return (
-    <div className="flex justify-center items-center  min-h-screen bg-gray-50">
-  <div className="max-w-3xl  w-full p-6 space-y-8 relative">
-    {showConfetti && <Confetti numberOfPieces={200} recycle={false} />}
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      className="text-center"
-    >
-      <h1 className="text-3xl font-bold text-cyan-600">🛡️ Cyber Awareness Quest</h1>
-      <p className="text-muted-foreground mt-2">Learn. Answer. Unlock the next challenge!</p>
-      <div className="w-full bg-gray-200 h-3 rounded-lg mt-4">
-        <div
-          className="h-3 rounded-lg bg-cyan-500 transition-all"
-          style={{ width: `${(currentStep / totalSteps) * 100}%` }}
+    <div className="relative flex flex-col gap-6 rounded-2xl bg-gray-100 p-6 md:p-8">
+      {/* Previously crashed when rendered: `motion` was used without being imported. */}
+      {done && <Confetti numberOfPieces={220} recycle={false} className="!fixed !inset-0" />}
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h3 className="m-0 flex items-center gap-2 text-xl font-bold text-gray-800">
+          <ShieldQuestion className="h-6 w-6 text-blue-600" aria-hidden="true" />
+          Cyber awareness quiz
+        </h3>
+        <span className="text-sm font-medium text-gray-600">
+          {Math.min(step, total)} of {total} complete
+        </span>
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-gray-200" aria-hidden="true">
+        <motion.div
+          className="h-full rounded-full bg-blue-600"
+          animate={{ width: `${(Math.min(step, total) / total) * 100}%` }}
+          transition={{ duration: 0.5, ease: EASE }}
         />
       </div>
-    </motion.div>
 
-    {sections.map((section, index) =>
-      index === currentStep ? (
-        <div className="flex justify-center items-center" >
-          <AnimatePresence key={index}>
+      <AnimatePresence mode="wait">
+        {done ? (
           <motion.div
-            className="bg-white min-w-[90vw]  p-6 rounded-2xl shadow-2xl border border-blue-400 relative"
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
+            key="done"
+            className="flex flex-col items-center gap-3 rounded-2xl bg-blue-600 p-8 text-center text-white"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 18 }}
           >
-            <h2 className="text-2xl font-bold mb-4 text-blue-400 font-mono">
-              {section.title}
-            </h2>
-
-            <p className="mb-4 text-gray-700">{section.content}</p>
-            <p className="mb-2 font-semibold text-blue-400">{section.question}</p>
-
-            <div className="space-y-3">
-              {section.options.map((option, idx) => (
-                <motion.div
-                  key={idx}
-                  className={`p-4 rounded-md cursor-pointer border transition-all duration-300 font-mono text-gray-800 relative ${
-                    selectedOption === option
-                      ? "bg-blue-100 border-blue-400"
-                      : "hover:bg-blue-50 border-gray-300"
-                  }`}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => setSelectedOption(option)}
-                >
-                  {option}
-                </motion.div>
-              ))}
+            <Trophy className="h-10 w-10" aria-hidden="true" />
+            <h4 className="m-0 text-2xl font-bold">Congratulations!</h4>
+            <p className="m-0">You&apos;ve completed the cyber awareness challenge.</p>
+            <button
+              type="button"
+              onClick={handleRestart}
+              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 font-semibold text-blue-700 transition-colors hover:bg-blue-50"
+            >
+              <RotateCw className="h-4 w-4" aria-hidden="true" />
+              Play again
+            </button>
+          </motion.div>
+        ) : (
+          <motion.div
+            key={step}
+            className="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -24 }}
+            transition={{ duration: 0.3, ease: EASE }}
+          >
+            <span className="text-[13px] font-semibold tracking-[0.14em] text-blue-600 uppercase">{section.title}</span>
+            <p className="m-0 text-gray-700">{section.content}</p>
+            <p id={`quiz-q-${step}`} className="m-0 font-semibold text-gray-800">
+              {section.question}
+            </p>
+            <div role="radiogroup" aria-labelledby={`quiz-q-${step}`} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {section.options.map((option) => {
+                const isSelected = selected === option;
+                const isWrong = isSelected && feedback === 'wrong';
+                const isRight = isSelected && feedback === 'correct';
+                return (
+                  <motion.button
+                    key={option}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => {
+                      setSelected(option);
+                      setFeedback(null);
+                    }}
+                    disabled={feedback === 'correct'}
+                    animate={isWrong ? { x: [0, -6, 6, -4, 4, 0] } : { x: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className={`rounded-xl border-2 px-4 py-3 text-left text-[15px] transition-colors ${
+                      isRight
+                        ? 'border-green-500 bg-green-50 text-green-800'
+                        : isWrong
+                          ? 'border-red-400 bg-red-50 text-red-800'
+                          : isSelected
+                            ? 'border-blue-500 bg-blue-50 text-gray-800'
+                            : 'border-gray-200 text-gray-700 hover:border-blue-200 hover:bg-blue-50/50'
+                    }`}
+                  >
+                    {option}
+                  </motion.button>
+                );
+              })}
             </div>
-
-            <div className="mt-5 flex items-center justify-center gap-3">
-              <motion.button
-                className={`px-5 py-2 rounded-md font-bold font-mono transition duration-300 bg-blue-400 text-white hover:bg-blue-500 ${
-                  !selectedOption ? "opacity-50 cursor-not-allowed" : ""
-                }`}
-                whileTap={{ scale: 0.95 }}
-                onClick={handleSubmit}
-                disabled={!selectedOption}
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={handleCheckAnswer}
+                disabled={!selected || feedback === 'correct'}
+                className="rounded-xl bg-blue-600 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Submit
-              </motion.button>
-
-              {isCorrect === true && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="flex items-center gap-2 text-green-600 font-mono"
-                >
-                  <CheckCircle className="w-5 h-5" /> Correct! Unlocking next level...
-                </motion.div>
-              )}
-
-              {isCorrect === false && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="flex items-center gap-2 text-red-500 font-mono"
-                >
-                  <XCircle className="w-5 h-5" /> Incorrect. Try again!
-                </motion.div>
-              )}
+                Check answer
+              </button>
+              <AnimatePresence mode="wait">
+                {feedback && (
+                  <motion.p
+                    key={feedback}
+                    role="status"
+                    className={`m-0 flex items-center gap-2 font-medium ${
+                      feedback === 'correct' ? 'text-green-600' : 'text-red-600'
+                    }`}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                  >
+                    {feedback === 'correct' ? <CheckCircle2 className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
+                    {feedback === 'correct' ? 'Correct! Next question…' : 'Not quite. Try again!'}
+                  </motion.p>
+                )}
+              </AnimatePresence>
             </div>
           </motion.div>
-        </AnimatePresence>
-        </div>
-      ) : index < currentStep ? (
-      <div className="flex flex-col justify-center items-center" >
-  <motion.div
-          key={index}
-          className="p-4 rounded-md border bg-blue-50 border-blue-300 text-blue-700 font-mono min-w-[90vw] "
-          initial={{ opacity: 0.5 }}
-          animate={{ opacity: 1 }}
-        >
-          ✅ Completed: <strong className="text-blue-500">{section.title}</strong>
-        </motion.div>
-      </div>
-      ) : null
-    )}
-
-    {currentStep === sections.length && (
-      <motion.div
-        className="text-center p-6 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg mt-6"
-        initial={{ scale: 0.8 }}
-        animate={{ scale: 1 }}
-      >
-        <h2 className="text-2xl font-bold">🎉 Congratulations!</h2>
-        <p className="mt-2">You’ve completed the Cyber Awareness Challenge.</p>
-      </motion.div>
-    )}
-  </div>
-</div>
-
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

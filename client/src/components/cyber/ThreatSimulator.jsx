@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
-import { ShieldAlert, AlertTriangle, Lock, CheckCircle2, XCircle, ChevronRight, Trophy, Star, FileWarning, Download, Clock, HardDrive, Server, Shield, FileSearch } from "lucide-react";
-import { Badge } from './ui/badge';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { AlertTriangle, CheckCircle2, ChevronRight, Clock, Download, FileSearch, FileWarning, HardDrive, Lock, Server, Shield, ShieldAlert, Star, Trophy, XCircle } from 'lucide-react';
+import { THREAT_SCENARIOS } from '@/data/threatScenarios';
+import { Badge } from '@/components/ui/Badge';
 
-// ========== THREAT SIMULATOR COMPONENT ==========
-export const ThreatSimulator = () => {
+export function ThreatSimulator() {
   const [activeScenario, setActiveScenario] = useState(null);
   const [userProgress, setUserProgress] = useState(0);
   const [showResults, setShowResults] = useState(false);
@@ -14,124 +14,8 @@ export const ThreatSimulator = () => {
   const [userActions, setUserActions] = useState([]);
   const [currentStepFeedback, setCurrentStepFeedback] = useState('');
 
-  // Simulation scenarios
-  const scenarios = [
-    {
-      id: 1,
-      title: "Phishing Email",
-      icon: <AlertTriangle className="w-5 h-5 text-amber-400" />,
-      difficulty: "Beginner",
-      description: "Identify malicious emails trying to steal credentials",
-      steps: [
-        {
-          type: "email",
-          content: {
-            subject: "Urgent: Your account will be suspended!",
-            sender: "support@yourbank.com",
-            body: "Click below to verify your account immediately or it will be closed.",
-            link: "https://fake-bank-login.com"
-          },
-          correctAction: "report",
-          hints: [
-            "Check sender email for inconsistencies",
-            "Hover over links before clicking",
-            "Look for urgency/scare tactics"
-          ]
-        }
-      ]
-    },
-    {
-      id: 2,
-      title: "Ransomware Attack",
-      icon: <Lock className="w-5 h-5 text-red-400" />,
-      difficulty: "Advanced",
-      description: "Detect and respond to a multi-stage ransomware attack",
-      steps: [
-        {
-          type: "download",
-          content: {
-            filename: "Invoice_Q3.exe",
-            source: "accounting@supplier.net",
-            size: "3.8MB",
-            note: "You weren't expecting this file"
-          },
-          correctAction: "verify",
-          hints: [
-            "Unexpected .exe files are high risk",
-            "Verify with sender through another channel",
-            "Check file properties and digital signatures"
-          ],
-          feedback: {
-            correct: "Good job verifying the suspicious file! This prevented the initial infection.",
-            incorrect: "Executing unknown files can lead to ransomware installation."
-          }
-        },
-        {
-          type: "network",
-          content: {
-            alert: "Suspicious network activity detected",
-            details: "Multiple encrypted connections to unknown IPs",
-            destination: "185.143.223.47 (Russia)"
-          },
-          correctAction: "isolate",
-          hints: [
-            "Ransomware often communicates with C2 servers",
-            "Unusual outbound traffic is a red flag",
-            "Isolate affected systems immediately"
-          ],
-          feedback: {
-            correct: "Correct! Isolating the system prevents lateral movement.",
-            incorrect: "Allowing suspicious network traffic enables data exfiltration."
-          }
-        },
-        {
-          type: "encryption",
-          content: {
-            message: "Your files have been encrypted!",
-            demand: "Pay 2 BTC within 48 hours to recover your data",
-            extension: ".cryptolocker"
-          },
-          correctAction: "report",
-          hints: [
-            "Never pay ransoms - it funds criminal activity",
-            "Report to IT security immediately",
-            "Restore from backups if available"
-          ],
-          feedback: {
-            correct: "Reporting to professionals is the right response.",
-            incorrect: "Paying ransoms doesn't guarantee recovery and funds criminals."
-          }
-        }
-      ]
-    },
-    {
-      id: 3,
-      title: "Supply Chain Attack",
-      icon: <Server className="w-5 h-5 text-purple-400" />,
-      difficulty: "Expert",
-      description: "Identify compromised software updates",
-      steps: [
-        {
-          type: "update",
-          content: {
-            software: "FinanceApp Pro",
-            version: "2.3.8",
-            publisher: "FinTech Solutions Inc",
-            hash: "SHA256 mismatch detected"
-          },
-          correctAction: "quarantine",
-          hints: [
-            "Verify checksums before installing updates",
-            "Only download from official sources",
-            "Monitor for unusual post-installation behavior"
-          ]
-        }
-      ]
-    }
-  ];
-
   // Start simulation
-  const startScenario = (scenario) => {
+  const handleStartScenario = (scenario) => {
     setActiveScenario(scenario);
     setIsRunning(true);
     setTimer(scenario.id === 2 ? 90 : 60); // More time for ransomware scenario
@@ -187,7 +71,7 @@ export const ThreatSimulator = () => {
   }, [isRunning, timer]);
 
   // Reset simulator
-  const resetSimulator = () => {
+  const handleReset = () => {
     setActiveScenario(null);
     setShowResults(false);
     setScore(0);
@@ -209,8 +93,8 @@ export const ThreatSimulator = () => {
   };
 
   return (
-    <section className="w-full py-12 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl shadow-lg my-10">
-      <div className="container px-4 md:px-6">
+    <section className="w-full rounded-2xl bg-gradient-to-br from-blue-50 to-blue-100/60 py-12">
+      <div className="mx-auto px-4 md:px-6">
         <div className="text-center mb-10">
           <Badge variant="cyber" className="mb-4">
             <ShieldAlert className="w-4 h-4 mr-1" /> Interactive Training
@@ -226,13 +110,14 @@ export const ThreatSimulator = () => {
         {/* Scenario Selection */}
         {!activeScenario && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {scenarios.map((scenario) => (
-              <motion.div
+            {THREAT_SCENARIOS.map((scenario) => (
+              <motion.button
+                type="button"
                 key={scenario.id}
                 whileHover={{ y: -5 }}
                 whileTap={{ scale: 0.98 }}
-                className="bg-white p-6 rounded-xl shadow-md border border-gray-200 cursor-pointer transition-all"
-                onClick={() => startScenario(scenario)}
+                className="rounded-xl border border-gray-200 bg-white p-6 text-left shadow-md transition-shadow hover:border-blue-300 hover:shadow-lg"
+                onClick={() => handleStartScenario(scenario)}
               >
                 <div className="flex items-center gap-3 mb-3">
                   {scenario.icon}
@@ -250,7 +135,7 @@ export const ThreatSimulator = () => {
                 <div className="mt-4 flex items-center text-blue-600 text-sm font-medium">
                   Start challenge <ChevronRight className="w-4 h-4 ml-1" />
                 </div>
-              </motion.div>
+              </motion.button>
             ))}
           </div>
         )}
@@ -688,7 +573,7 @@ export const ThreatSimulator = () => {
                       whileHover={{ scale: 1.03 }}
                       whileTap={{ scale: 0.98 }}
                       className="px-4 py-2  bg-blue-600 text-white rounded-lg font-medium"
-                      onClick={resetSimulator}
+                      onClick={handleReset}
                     >
                       Try Another Scenario
                     </motion.button>
@@ -715,4 +600,4 @@ export const ThreatSimulator = () => {
       </div>
     </section>
   );
-};
+}

@@ -1,194 +1,175 @@
-import React, { useState, useCallback } from 'react';
-import { UploadCloud, FileText, XCircle } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import customFetch from '../utils/customFetch'; // Your custom axios instance
+import { useCallback, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { FileSearch, FileText, UploadCloud, XCircle } from 'lucide-react';
+import apiClient from '@/api/apiClient';
+import { getErrorMessage } from '@/utils/getErrorMessage';
+import { Markdown } from '@/components/ui/Markdown';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EASE } from '@/constants/motion';
 
-// Variants for Framer Motion animations
-const containerVariants = {
-  hidden: { opacity: 0, scale: 0.95 },
-  visible: { 
-    opacity: 1, 
-    scale: 1,
-    transition: { duration: 0.5, ease: "easeInOut" }
-  },
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+
+const PANEL_TRANSITION = {
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE } },
+  exit: { opacity: 0, y: -16, transition: { duration: 0.2 } },
 };
 
-const childVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-  exit: { opacity: 0, y: -20, transition: { duration: 0.3 } }
-};
-
-const summaryVariants = {
-    visible: {
-        transition: {
-            staggerChildren: 0.03, // Each child animates 0.03s after the previous one
-        },
-    },
-};
-
-const lineVariants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: { opacity: 1, y: 0 },
-};
-
-export default function ImpressivePdfUploader() {
+export default function DocumentSimplifierPage() {
   const [file, setFile] = useState(null);
   const [summary, setSummary] = useState('');
   const [error, setError] = useState('');
   const [isDragging, setIsDragging] = useState(false);
-  
-  // Using a state machine for clarity: 'idle' -> 'loading' -> 'success' | 'error'
-  const [appState, setAppState] = useState('idle');
+  // 'idle' -> 'loading' -> 'success' | 'error'
+  const [status, setStatus] = useState('idle');
 
-  const handleFileChange = useCallback(async (selectedFile) => {
-    if (!selectedFile) return;
+  const showError = (message) => {
+    setError(message);
+    setStatus('error');
+  };
 
-    if (selectedFile.type !== 'application/pdf') {
-      setError('Please upload a valid PDF file.');
-      setAppState('error');
-      return;
-    }
+  const analyzeDocument = useCallback(async (selected) => {
+    if (!selected) return;
+    setFile(selected);
+    if (selected.type !== 'application/pdf') return showError('Please upload a PDF file.');
+    if (selected.size > MAX_FILE_SIZE_BYTES) return showError('That file is larger than 10 MB. Please upload a smaller PDF.');
 
-    setFile(selectedFile);
     setError('');
     setSummary('');
-    setAppState('loading');
+    setStatus('loading');
 
     const formData = new FormData();
-    formData.append('pdf', selectedFile);
-
+    formData.append('pdf', selected);
     try {
-      const res = await customFetch.post('/analyze', formData);
-      if (res.data?.summary) {
-        setSummary(res.data.summary);
-        setAppState('success');
-      } else {
-        throw new Error(res.data?.message || 'Summarization failed to return content.');
-      }
+      const res = await apiClient.post('/analyze', formData);
+      if (!res.data?.summary) throw new Error('The summary came back empty.');
+      setSummary(res.data.summary);
+      setStatus('success');
     } catch (err) {
-      console.error(err);
-      setError(err.response?.data?.message || 'Failed to summarize the PDF. Please try again.');
-      setAppState('error');
+      showError(getErrorMessage(err, err.message || 'Failed to summarize the PDF. Please try again.'));
     }
   }, []);
 
-  const resetState = () => {
+  const handleReset = () => {
     setFile(null);
     setSummary('');
     setError('');
-    setAppState('idle');
+    setStatus('idle');
   };
 
-  // --- Drag and Drop Handlers ---
-  const handleDragEnter = (e) => { e.preventDefault(); e.stopPropagation(); setIsDragging(true); };
-  const handleDragLeave = (e) => { e.preventDefault(); e.stopPropagation(); setIsDragging(false); };
-  const handleDragOver = (e) => { e.preventDefault(); e.stopPropagation(); };
   const handleDrop = (e) => {
     e.preventDefault();
-    e.stopPropagation();
     setIsDragging(false);
-    const droppedFile = e.dataTransfer.files[0];
-    handleFileChange(droppedFile);
+    analyzeDocument(e.dataTransfer.files[0]);
   };
 
-  function renderMarkdown(text) {
-    return text.split('\n').map((line, index) => {
-        if (line.trim() === '') return null;
-        const bolded = line.replace(/\*\*(.*?)\*\*/g, '<strong class="text-slate-800">$1</strong>');
-        return <motion.p key={index} variants={lineVariants} dangerouslySetInnerHTML={{ __html: bolded }} />;
-    });
-  }
-
   return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans">
-      <motion.div 
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="w-full max-w-3xl bg-white shadow-2xl rounded-2xl p-8 overflow-hidden"
-      >
-        <AnimatePresence mode="wait">
-          {appState === 'idle' && (
-            <motion.div key="idle" variants={childVariants} initial="hidden" animate="visible" exit="exit">
-              <h2 className="text-2xl font-bold text-center text-slate-800 mb-2">Document Analysis</h2>
-              <p className="text-center text-slate-500 mb-8">Upload a legal PDF to generate a concise summary.</p>
-              <div
-                onDragEnter={handleDragEnter}
-                onDragLeave={handleDragLeave}
-                onDragOver={handleDragOver}
-                onDrop={handleDrop}
-                className={`relative border-2 border-dashed rounded-xl text-center p-10 transition-all duration-300 ${isDragging ? 'border-sky-500 bg-sky-50 scale-105' : 'border-slate-300 bg-slate-50'}`}
-              >
-                <label htmlFor="file-upload" className="cursor-pointer flex flex-col items-center">
-                  <UploadCloud className={`transition-colors duration-300 ${isDragging ? 'text-sky-600' : 'text-slate-400'}`} size={48} />
-                  <p className="mt-4 text-lg font-semibold text-slate-700">
+    <>
+      <PageHeader
+        eyebrow="Document Analyst"
+        title="Understand any legal PDF"
+        icon={FileSearch}
+        description="Upload a notice, agreement or judgment and get a plain-language summary."
+      />
+      <section className="px-5 py-10 md:px-[60px] md:py-14">
+        <div className="mx-auto w-full max-w-3xl overflow-hidden rounded-2xl bg-white p-6 shadow-[0_20px_50px_rgba(30,64,175,0.14)] ring-1 ring-gray-100 md:p-8">
+          <AnimatePresence mode="wait">
+            {status === 'idle' && (
+              <motion.div key="idle" {...PANEL_TRANSITION}>
+                <label
+                  htmlFor="file-upload"
+                  onDragEnter={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDrop}
+                  className={`flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed p-10 text-center transition-all duration-300 focus-within:border-blue-500 ${
+                    isDragging ? 'scale-[1.02] border-blue-500 bg-blue-50' : 'border-gray-300 bg-gray-50 hover:border-blue-300 hover:bg-blue-50/50'
+                  }`}
+                >
+                  <motion.span animate={isDragging ? { y: -6 } : { y: 0 }} transition={{ type: 'spring', stiffness: 300 }}>
+                    <UploadCloud className={`h-12 w-12 transition-colors ${isDragging ? 'text-blue-600' : 'text-gray-400'}`} />
+                  </motion.span>
+                  <span className="mt-4 text-lg font-semibold text-gray-800">
                     {isDragging ? 'Drop your PDF here' : 'Drag & drop or click to upload'}
-                  </p>
-                  <p className="text-sm text-slate-500 mt-1">PDF only, max 10MB</p>
+                  </span>
+                  <span className="mt-1 text-sm text-gray-500">PDF only, max 10 MB</span>
+                  <input
+                    id="file-upload"
+                    type="file"
+                    accept="application/pdf"
+                    onChange={(e) => analyzeDocument(e.target.files[0])}
+                    className="sr-only"
+                  />
                 </label>
-                <input
-                  id="file-upload"
-                  type="file"
-                  accept="application/pdf"
-                  onChange={(e) => handleFileChange(e.target.files[0])}
-                  className="hidden"
-                />
-              </div>
-            </motion.div>
-          )}
+              </motion.div>
+            )}
 
-          {appState === 'loading' && (
-            <motion.div key="loading" variants={childVariants} initial="hidden" animate="visible" exit="exit" className="text-center">
-                <FileText className="mx-auto text-sky-500" size={48} />
-                <p className="mt-4 font-semibold text-slate-700">Analyzing Document:</p>
-                <p className="text-sm text-slate-500 truncate mt-1">{file?.name}</p>
-                <div className="w-full bg-slate-200 rounded-full h-2.5 mt-8 overflow-hidden">
-                    <motion.div 
-                        className="bg-sky-500 h-2.5 rounded-full"
-                        initial={{ width: '0%' }}
-                        animate={{ width: '100%' }}
-                        transition={{ duration: 15, ease: "linear" }} // Simulate long processing time
-                    />
+            {status === 'loading' && (
+              <motion.div key="loading" {...PANEL_TRANSITION} className="py-6 text-center" role="status" aria-live="polite">
+                <motion.span
+                  className="inline-flex"
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  <FileText className="h-12 w-12 text-blue-500" aria-hidden="true" />
+                </motion.span>
+                <p className="m-0 mt-4 font-semibold text-gray-800">Analyzing document</p>
+                <p className="m-0 mt-1 truncate text-sm text-gray-500">{file?.name}</p>
+                {/* Indeterminate bar: the request has no progress events, so don't fake a percentage. */}
+                <div className="relative mt-8 h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                  <motion.div
+                    className="absolute inset-y-0 w-1/3 rounded-full bg-blue-500"
+                    animate={{ x: ['-100%', '300%'] }}
+                    transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                  />
                 </div>
-                <p className="text-xs text-slate-400 mt-2 animate-pulse">This may take a moment...</p>
-            </motion.div>
-          )}
+                <p className="m-0 mt-3 text-xs text-gray-400">This may take a moment…</p>
+              </motion.div>
+            )}
 
-          {(appState === 'success' || appState === 'error') && (
-            <motion.div key="result" variants={childVariants} initial="hidden" animate="visible" exit="exit">
-              <div className="flex justify-between items-center border-b pb-3 mb-4">
-                <div>
-                  <h3 className="text-xl font-bold text-slate-800">Analysis Complete</h3>
-                  <p className="text-sm text-slate-500 truncate">{file?.name}</p>
+            {status === 'success' && (
+              <motion.div key="result" {...PANEL_TRANSITION}>
+                <div className="mb-5 flex items-center justify-between gap-4 border-b border-gray-200 pb-4">
+                  <div className="min-w-0">
+                    <h2 className="m-0 text-xl font-bold text-gray-800">Summary</h2>
+                    <p className="m-0 truncate text-sm text-gray-500">{file?.name}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-blue-600 transition-colors hover:bg-blue-50"
+                  >
+                    Upload another
+                  </button>
                 </div>
-                <button onClick={resetState} className="text-sm font-semibold text-sky-600 hover:text-sky-800 transition-colors">
-                  Upload New
+                <div className="max-h-[60vh] overflow-y-auto pr-2">
+                  <Markdown>{summary}</Markdown>
+                </div>
+              </motion.div>
+            )}
+
+            {status === 'error' && (
+              <motion.div key="error" {...PANEL_TRANSITION} className="rounded-xl border border-red-200 bg-red-50 p-6 text-center">
+                <XCircle className="mx-auto h-10 w-10 text-red-500" aria-hidden="true" />
+                <p className="m-0 mt-3 font-semibold text-red-800">We couldn&apos;t analyze that file</p>
+                <p role="alert" className="m-0 mt-1 text-sm text-red-600">
+                  {error}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="mt-4 rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-600"
+                >
+                  Try again
                 </button>
-              </div>
-
-              {appState === 'success' && (
-                <div className="max-h-[50vh] overflow-y-auto pr-4 -mr-4">
-                    <motion.div variants={summaryVariants} initial="hidden" animate="visible" className="text-slate-600 space-y-3 whitespace-pre-line text-base leading-relaxed">
-                        {renderMarkdown(summary)}
-                    </motion.div>
-                </div>
-              )}
-
-              {appState === 'error' && (
-                <div className="text-center bg-red-50 border border-red-200 rounded-lg p-6">
-                    <XCircle className="mx-auto text-red-500" size={40}/>
-                    <p className="mt-3 font-semibold text-red-800">An Error Occurred</p>
-                    <p className="text-sm text-red-600 mt-1">{error}</p>
-                    <button onClick={resetState} className="mt-4 bg-red-500 text-white text-sm font-semibold py-2 px-4 rounded-lg hover:bg-red-600 transition-colors">
-                        Try Again
-                    </button>
-                </div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
-    </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </section>
+    </>
   );
 }

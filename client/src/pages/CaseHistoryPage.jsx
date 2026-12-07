@@ -1,358 +1,257 @@
-import { useState } from "react";
-import { useLoaderData, useNavigate, useRevalidator } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import customFetch from "../utils/customFetch";
-import { FileText, Filter, RotateCw, AlertCircle, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from 'react';
+import { Link, redirect, useLoaderData, useNavigate, useParams } from 'react-router';
+import { AnimatePresence, motion } from 'framer-motion';
+import { AlertCircle, ChevronDown, FileText, Filter, FolderOpen, RotateCw, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import apiClient from '@/api/apiClient';
+import { getErrorMessage } from '@/utils/getErrorMessage';
+import { CASE_STAGES, optionLabel } from '@/data/caseOptions';
+import { ROUTES } from '@/constants/routes';
+import { INPUT_CLASS } from '@/components/ui/Field';
+import { Markdown } from '@/components/ui/Markdown';
+import { PageHeader } from '@/components/ui/PageHeader';
 
-import {toast } from 'sonner'
-import { useEffect } from "react";
 export const loader = async ({ params }) => {
   try {
-    const { id } = params;
-    const res = await customFetch.get(`/caseHistory/${id}`);
+    const res = await apiClient.get(`/caseHistory/${params.userId}`);
     return res.data;
-  } catch (error) {
-    console.log(error);
-    return error;
+  } catch {
+    return redirect(ROUTES.login);
   }
 };
 
-const renderMarkdown = (text) => {
-  if (!text) return null;
+const EMPTY_FILTERS = { caseType: '', caseStage: '', jurisdiction: '' };
 
-  return text.split('\n').map((line, idx) => {
-    const cleanLine = line.replace(/\*\*/g, "").trim();
+const FILTERS = [
+  { key: 'caseType', label: 'All case types' },
+  { key: 'caseStage', label: 'All case stages', format: (v) => optionLabel(CASE_STAGES, v) },
+  { key: 'jurisdiction', label: 'All jurisdictions' },
+];
 
-    if (line.startsWith('- ') || line.startsWith('* ')) {
-      return (
-        <motion.li 
-          key={idx} 
-          className="mb-1 list-disc ml-4 text-sm text-gray-700"
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: idx * 0.05 }}
-        >
-          {cleanLine.substring(2)}
-        </motion.li>
-      );
-    }
+const SECTIONS = [
+  { key: 'procedure', title: 'Procedure' },
+  { key: 'nextMoves', title: 'Next moves' },
+  { key: 'assistingDocuments', title: 'Supporting documents' },
+];
 
-    // Make first line bold as a heading
-    if (idx === 0) {
-      return (
-        <motion.p 
-          key={idx} 
-          className="text-sm font-semibold text-gray-800 mb-1"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.1 }}
-        >
-          {cleanLine}
-        </motion.p>
-      );
-    }
-
-    return (
-      <motion.p 
-        key={idx} 
-        className="text-sm text-gray-600 mb-1"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: idx * 0.05 }}
-      >
-        {cleanLine}
-      </motion.p>
-    );
-  });
-};
-
-const CaseHistory = () => {
-  const { cases } = useLoaderData();
-  const [isResetting, setIsResetting] = useState(false);
-  const [filters, setFilters] = useState({
-    caseType: "",
-    caseStage: "",
-    jurisdiction: "",
-  });
-const navigate = useNavigate();
- const { revalidate } = useRevalidator(); 
-const [cases1, setCases] = useState(cases);
-const [deletingId, setDeletingId] = useState(null);
-const [isDeleting, setIsDeleting] = useState(false);
-  const filteredCases = cases.filter((c) => {
-    return (
-      (!filters.caseType || c.caseType === filters.caseType) &&
-      (!filters.caseStage || c.caseStage === filters.caseStage) &&
-      (!filters.jurisdiction || c.jurisdiction === filters.jurisdiction)
-    );
-  });
-
-  const unique = (field) => [...new Set(cases.map((c) => c[field]))];
-
-  const resetFilters = () => {
-    setIsResetting(true);
-    setTimeout(() => {
-      setFilters({
-        caseType: "",
-        caseStage: "",
-        jurisdiction: "",
-      });
-      setIsResetting(false);
-    }, 300);
-  };
-const handleDelete = async (userId, caseId) => {
-  if (isDeleting) return;
-  
-  try {
-    setIsDeleting(true);
-    
-    if (!window.confirm("Are you sure you want to delete this case?")) {
-      return;
-    }
-
-    // Optimistic update
-    setCases(prev => prev.filter(c => c._id !== caseId));
-
-    // API call
-    const response = await customFetch.delete(`/deleteHistory/${userId}/${caseId}`);
-    revalidate();
-    if (!response.data.success) {
-      throw new Error(response.data.message || "Delete failed");
-    }
-
-    toast.success("Case deleted successfully");
-  } catch (error) {
-    // Re-fetch data if error occurs
-    const { data } = await customFetch.get(`/case-history/${userId}`);
-    setCases(data.cases);
-    
-    toast.error(error.message || "Failed to delete case");
-  } finally {
-    setIsDeleting(false);
-  }
-};
-
-useEffect(() => {
-    setCases(cases);
-  }, [cases]);
+function CaseCard({ item, isDeleting, onDelete, onRevise }) {
+  const [open, setOpen] = useState(false);
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      <motion.h1 
-        className="text-2xl font-bold mb-6 text-[#3c32b5]"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        Case History
-      </motion.h1>
-
-     
-       <motion.div 
-  className="bg-white rounded-xl shadow-md p-6 mb-8"
-  initial={{ opacity: 0 }}
-  animate={{ opacity: 1 }}
-  transition={{ delay: 0.1 }}
->
-  <div className="flex flex-wrap items-center gap-4 mb-4">
-    <Filter className="text-gray-500" />
-    <h2 className="text-lg font-medium text-gray-700">Filter Cases</h2>
-  </div>
-
-  <div className="flex flex-wrap items-center gap-4">
-    <motion.div className="relative" whileHover={{ scale: 1.02 }}>
-      <select
-        value={filters.caseType}
-        onChange={(e) => setFilters({ ...filters, caseType: e.target.value })}
-        className="appearance-none border border-gray-300 pl-3 pr-8 py-2 rounded-md text-sm focus:ring-2 focus:ring-[#3c32b5] focus:border-[#3c32b5] w-full"
-      >
-        <option value="">All Case Types</option>
-        {unique("caseType").map((type, idx) => (
-          <option key={idx} value={type}>
-            {type}
-          </option>
-        ))}
-      </select>
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-        <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-          <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-        </svg>
-      </div>
-    </motion.div>
-
-    <motion.div className="relative" whileHover={{ scale: 1.02 }}>
-      <select
-        value={filters.caseStage}
-        onChange={(e) => setFilters({ ...filters, caseStage: e.target.value })}
-        className="appearance-none border border-gray-300 pl-3 pr-8 py-2 rounded-md text-sm focus:ring-2 focus:ring-[#3c32b5] focus:border-[#3c32b5] w-full"
-      >
-        <option value="">All Case Stages</option>
-        {unique("caseStage").map((stage, idx) => (
-          <option key={idx} value={stage}>
-            {stage}
-          </option>
-        ))}
-      </select>
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-        <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-          <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-        </svg>
-      </div>
-    </motion.div>
-
-    <motion.div className="relative" whileHover={{ scale: 1.02 }}>
-      <select
-        value={filters.jurisdiction}
-        onChange={(e) => setFilters({ ...filters, jurisdiction: e.target.value })}
-        className="appearance-none border border-gray-300 pl-3 pr-8 py-2 rounded-md text-sm focus:ring-2 focus:ring-[#3c32b5] focus:border-[#3c32b5] w-full"
-      >
-        <option value="">All Jurisdictions</option>
-        {unique("jurisdiction").map((jur, idx) => (
-          <option key={idx} value={jur}>
-            {jur}
-          </option>
-        ))}
-      </select>
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-        <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-          <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-        </svg>
-      </div>
-    </motion.div>
-
-    <motion.button
-      onClick={resetFilters}
-      className="flex items-center gap-2 text-sm text-gray-600 hover:text-[#3c32b5] transition-colors"
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      className={`rounded-2xl bg-white p-5 shadow-[0_4px_12px_rgba(0,0,0,0.08)] ring-1 ring-gray-100 transition-shadow hover:shadow-[0_12px_24px_rgba(30,64,175,0.12)] md:p-6 ${
+        isDeleting ? 'opacity-60' : ''
+      }`}
     >
-      <RotateCw className={`w-4 h-4 ${isResetting ? 'animate-spin' : ''}`} />
-      Reset Filters
-    </motion.button>
-  </div>
-</motion.div>
-      <AnimatePresence>
-        {filteredCases.length === 0 ? (
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+            <FileText className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="m-0 text-lg font-bold text-gray-800">{item.caseType || 'Case'}</h2>
+            <p className="m-0 mt-0.5 text-sm text-gray-500">
+              {[item.jurisdiction, optionLabel(CASE_STAGES, item.caseStage)].filter(Boolean).join(' · ')}
+              {item.createdAt && ` · ${new Date(item.createdAt).toLocaleDateString()}`}
+            </p>
+          </div>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <button
+            type="button"
+            onClick={onRevise}
+            className="rounded-lg bg-blue-100 px-3.5 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-200"
+          >
+            Revise
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            disabled={isDeleting}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3.5 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-100 disabled:cursor-wait"
+          >
+            {isDeleting ? <RotateCw className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+            {isDeleting ? 'Deleting…' : 'Delete'}
+          </button>
+        </div>
+      </div>
+
+      {item.caseFacts && <p className="m-0 mt-4 text-[15px] leading-relaxed text-gray-700">{item.caseFacts}</p>}
+
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-800"
+      >
+        {open ? 'Hide guide' : 'Show guide'}
+        <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open && (
           <motion.div
-            className="bg-white rounded-xl shadow-md p-8 text-center"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="overflow-hidden"
           >
-            <div className="flex flex-col items-center justify-center">
-              <AlertCircle className="w-16 h-16 text-gray-400 mb-4" />
-              <h3 className="text-xl font-medium text-gray-600 mb-2">
-                No cases found
-              </h3>
-              <p className="text-gray-500 mb-4">
-                {cases.length === 0 
-                  ? "You haven't created any cases yet. Start by creating your first case."
-                  : "No cases match your current filters. Try adjusting your search criteria."}
-              </p>
-              {cases.length > 0 && (
-                <motion.button
-                  onClick={resetFilters}
-                  className="px-4 py-2 bg-[#3c32b5] text-white rounded-md hover:bg-[#2a2480] transition-colors"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  Show All Cases
-                </motion.button>
-              )}
+            <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+              {SECTIONS.map((section) => (
+                <div key={section.key} className="rounded-xl bg-gray-50 p-4">
+                  <h3 className="m-0 mb-2 text-sm font-bold tracking-wide text-blue-700 uppercase">{section.title}</h3>
+                  <Markdown className="text-sm">{item[section.key]}</Markdown>
+                </div>
+              ))}
             </div>
-          </motion.div>
-        ) : (
-          <motion.div 
-            className="grid gap-6"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ staggerChildren: 0.1 }}
-          >
-            {filteredCases.map((item, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                whileHover={{ scale: 1.01 }}
-                className="rounded-xl border border-gray-200 p-5 shadow-sm hover:shadow-md transition-all"
-              >
-                <div className="flex justify-between items-center mb-3">
-                  <div className="flex items-center gap-3">
-                    <FileText className="text-[#3c32b5]" />
-                    <h2 className="text-lg font-semibold text-[#3c32b5]">
-                      {item.caseType}
-                    </h2>
-                  </div>
-                  <div className="flex gap-2">
-                    <motion.button 
-                      className="text-sm bg-blue-500 text-white px-3 py-1 rounded-md hover:bg-blue-600 transition-colors"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                        onClick={() =>
-    navigate(`/caseHelper/${item.userId}`, {
-      state: { caseId: item._id, fullCase: item }
-    })
-  }
-                    >
-                      Update
-                    </motion.button>
-                    <motion.button
-  onClick={() => handleDelete(item.userId, item._id)}
-  disabled={isDeleting}
-  className={`text-sm bg-red-500 text-white px-3 py-1 rounded-md ${
-    isDeleting ? 'opacity-50' : 'hover:bg-red-600'
-  } transition-colors`}
->
-  {isDeleting ? 'Deleting...' : 'Delete'}
-</motion.button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                  <div>
-                    <p className="text-sm text-gray-500 mb-1">
-                      <strong>Jurisdiction:</strong> {item.jurisdiction}
-                    </p>
-                    <p className="text-sm text-gray-500">
-                      <strong>Stage:</strong> {item.caseStage}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-500">
-                      <strong>Created:</strong> {new Date(item.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mb-4">
-                  <p className="text-sm text-gray-800">
-                    <strong>Case Facts:</strong> {item.caseFacts}
-                  </p>
-                </div>
-
-                <div className="space-y-4">
-                  <div>
-                    <p className="font-semibold text-[#3c32b5] mb-2">Procedure:</p>
-                    <ul className="pl-4">{renderMarkdown(item.procedure)}</ul>
-                  </div>
-
-                  <div>
-                    <p className="font-semibold text-[#3c32b5] mb-2">Next Moves:</p>
-                    <ul className="pl-4">{renderMarkdown(item.nextMoves)}</ul>
-                  </div>
-
-                  <div>
-                    <p className="font-semibold text-[#3c32b5] mb-2">Supporting Documents:</p>
-                    <ul className="pl-4">{renderMarkdown(item.assistingDocuments)}</ul>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.article>
   );
-};
+}
 
-export default CaseHistory;
+export default function CaseHistoryPage() {
+  const data = useLoaderData();
+  const { userId } = useParams();
+  const navigate = useNavigate();
+  const [cases, setCases] = useState(data?.cases ?? []);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [deletingId, setDeletingId] = useState(null);
+
+  useEffect(() => {
+    setCases(data?.cases ?? []);
+  }, [data]);
+
+  // Filtering now runs on local state, so optimistic deletes show immediately.
+  const filteredCases = useMemo(
+    () => cases.filter((c) => Object.entries(filters).every(([key, value]) => !value || c[key] === value)),
+    [cases, filters],
+  );
+
+  const uniqueValues = (field) => [...new Set(cases.map((c) => c[field]).filter(Boolean))];
+  const hasFilters = Object.values(filters).some(Boolean);
+
+  const handleDelete = async (caseId) => {
+    if (deletingId || !window.confirm('Delete this case? This cannot be undone.')) return;
+    setDeletingId(caseId);
+    const previous = cases;
+    try {
+      const response = await apiClient.delete(`/deleteHistory/${userId}/${caseId}`);
+      if (!response.data.success) throw new Error(response.data.message || 'Delete failed');
+      setCases((prev) => prev.filter((c) => c._id !== caseId));
+      toast.success('Case deleted');
+    } catch (error) {
+      setCases(previous);
+      toast.error(getErrorMessage(error, error.message || 'Failed to delete case'));
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Case Helper"
+        title="Case history"
+        icon={FolderOpen}
+        description="All the case guides you have generated, newest first."
+      >
+        <Link
+          to={ROUTES.caseHelper(userId)}
+          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 font-medium text-white shadow-sm transition-colors hover:bg-blue-700"
+        >
+          New case
+        </Link>
+      </PageHeader>
+
+      <section className="px-5 py-10 md:px-[60px]">
+        <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-6">
+          {cases.length > 0 && (
+            <motion.div
+              className="flex flex-col gap-4 rounded-2xl bg-gray-100 p-5 md:flex-row md:items-center"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <span className="flex items-center gap-2 font-semibold text-gray-700">
+                <Filter className="h-4 w-4" aria-hidden="true" />
+                Filter
+              </span>
+              <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
+                {FILTERS.map(({ key, label, format }) => (
+                  <select
+                    key={key}
+                    aria-label={label}
+                    value={filters[key]}
+                    onChange={(e) => setFilters((prev) => ({ ...prev, [key]: e.target.value }))}
+                    className={INPUT_CLASS}
+                  >
+                    <option value="">{label}</option>
+                    {uniqueValues(key).map((value) => (
+                      <option key={value} value={value}>
+                        {format ? format(value) : value}
+                      </option>
+                    ))}
+                  </select>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setFilters(EMPTY_FILTERS)}
+                disabled={!hasFilters}
+                className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition-colors hover:text-blue-700 disabled:opacity-40"
+              >
+                <RotateCw className="h-4 w-4" aria-hidden="true" />
+                Reset
+              </button>
+            </motion.div>
+          )}
+
+          {filteredCases.length === 0 ? (
+            <motion.div
+              className="flex flex-col items-center gap-3 rounded-2xl bg-white p-10 text-center shadow-[0_4px_12px_rgba(0,0,0,0.08)]"
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+            >
+              <AlertCircle className="h-12 w-12 text-gray-300" aria-hidden="true" />
+              <h2 className="m-0 text-xl font-semibold text-gray-700">No cases found</h2>
+              <p className="m-0 max-w-md text-gray-500">
+                {cases.length === 0
+                  ? "You haven't created any cases yet. Start your first one with Case Helper."
+                  : 'No cases match these filters.'}
+              </p>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={() => setFilters(EMPTY_FILTERS)}
+                  className="mt-2 rounded-xl bg-blue-600 px-4 py-2.5 font-medium text-white hover:bg-blue-700"
+                >
+                  Show all cases
+                </button>
+              )}
+            </motion.div>
+          ) : (
+            <div className="flex flex-col gap-5">
+              <AnimatePresence initial={false}>
+                {filteredCases.map((item) => (
+                  <CaseCard
+                    key={item._id}
+                    item={item}
+                    isDeleting={deletingId === item._id}
+                    onDelete={() => handleDelete(item._id)}
+                    onRevise={() => navigate(ROUTES.caseHelper(userId), { state: { caseId: item._id, fullCase: item } })}
+                  />
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}

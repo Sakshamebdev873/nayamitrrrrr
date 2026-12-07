@@ -1,12 +1,12 @@
 import { useState } from 'react';
-// import { AmendmentChart } from './constitution-comparison.webp';
-// import { ContributorCard } from './ContributorCard.webp';
-import ConstitutionImage from '/123.png';
+import { AnimatePresence, motion } from 'framer-motion';
+import courtHierarchyImage from '@/assets/images/illustrations/court-hierarchy.png';
+import { EASE } from '@/constants/motion';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 
 const OverviewSection = () => (
-  <div className="p-8">
+  <div className="p-6 md:p-10">
     <h2 className="text-3xl font-bold text-gray-800 mb-6">Overview</h2>
     <div className="grid md:grid-cols-2 gap-8">
       <div>
@@ -22,7 +22,7 @@ const OverviewSection = () => (
           Act (1935) as the country's fundamental governing document.
         </p>
       </div>
-      <div className="bg-blue-50 p-6 rounded-lg border border-blue-100">
+      <div className="bg-blue-50 p-6 rounded-xl border border-blue-100">
         <h3 className="text-xl font-semibold text-blue-800 mb-4">Key Features</h3>
         <ul className="space-y-3">
           <li className="flex items-start">
@@ -52,7 +52,7 @@ const OverviewSection = () => (
 );
 
 const MakingSection = () => (
-  <div className="p-8">
+  <div className="p-6 md:p-10">
     <h2 className="text-3xl font-bold text-gray-800 mb-6">The Making of the Constitution</h2>
     
     <div className="mb-12">
@@ -70,8 +70,8 @@ const MakingSection = () => (
             Assembly. Later, Dr. Rajendra Prasad was elected its president.
           </p>
         </div>
-        <div className="bg-amber-50 p-6 rounded-lg border border-amber-100">
-          <h4 className="text-lg font-semibold text-amber-800 mb-3">Key Dates</h4>
+        <div className="bg-gray-100 p-6 rounded-xl">
+          <h4 className="text-lg font-semibold text-gray-800 mb-3">Key Dates</h4>
           <ul className="space-y-2">
             <li className="flex justify-between">
               <span>First Meeting:</span>
@@ -105,8 +105,8 @@ const MakingSection = () => (
         the chairmanship of Dr. B.R. Ambedkar. It had seven members who were responsible for preparing 
         the draft of the Constitution.
       </p>
-      <div className="bg-green-50 p-6 rounded-lg border border-green-100">
-        <h4 className="text-lg font-semibold text-green-800 mb-3">Drafting Process</h4>
+      <div className="bg-blue-50 p-6 rounded-xl border border-blue-100">
+        <h4 className="text-lg font-semibold text-blue-800 mb-3">Drafting Process</h4>
         <p className="text-gray-700 mb-3">
           The committee studied the constitutions of about <span className="font-semibold">60 countries</span> 
           and prepared a draft constitution which was published in <span className="font-semibold">February 1948</span>. 
@@ -132,7 +132,7 @@ const MakingSection = () => (
           { country: 'South Africa', features: 'Amendment Procedure' },
           { country: 'Japan', features: 'Procedure Established by Law' },
         ].map((source, index) => (
-          <div key={index} className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+          <div key={index} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
             <h4 className="font-medium text-gray-800">{source.country}</h4>
             <p className="text-sm text-gray-600 mt-1">{source.features}</p>
           </div>
@@ -143,7 +143,7 @@ const MakingSection = () => (
 );
 
 const ContributorsSection = () => (
-  <div className="p-8">
+  <div className="p-6 md:p-10">
     <h2 className="text-3xl font-bold text-gray-800 mb-6">Key Contributors</h2>
     <p className="text-gray-700 mb-8 max-w-3xl">
       The Indian Constitution was shaped by the collective wisdom of numerous leaders and legal experts. 
@@ -200,19 +200,20 @@ const AmendmentsSection = () => {
     { year: '1992', count: 73, important: 'Panchayati Raj' },
     { year: '2002', count: 86, important: 'Education as right' },
     { year: '2016', count: 101, important: 'GST' },
-    { year: '2019', count: 103, important: 'Jammu & Kashmir' },
-    { year: '2021', count: 105, important: 'Latest amendment' },
+    { year: '2019', count: 103, important: 'EWS reservation (10%)' },
+    { year: '2021', count: 105, important: "Restored states' power to identify OBCs" },
+    { year: '2023', count: 106, important: "Women's reservation in legislatures" },
   ];
 
   return (
-    <div className="p-8">
+    <div className="p-6 md:p-10">
       <h2 className="text-3xl font-bold text-gray-800 mb-6">Constitutional Amendments</h2>
       
       <div className="grid md:grid-cols-2 gap-8 mb-8">
         <div>
           <p className="text-gray-700 mb-4">
-            The Constitution of India has been amended <span className="font-semibold">105 times</span> 
-            as of 2021. The amendment process is laid out in <span className="font-semibold">Article 368</span>.
+            The Constitution of India has been amended <span className="font-semibold">106 times</span>{' '}
+            as of 2023. The amendment process is laid out in <span className="font-semibold">Article 368</span>.
           </p>
           <p className="text-gray-700 mb-4">
             Amendments require different levels of approval depending on the nature of the amendment:
@@ -223,8 +224,8 @@ const AmendmentsSection = () => {
             <li>Special majority plus ratification by half of state legislatures</li>
           </ul>
         </div>
-        <div className="bg-purple-50 p-6 rounded-lg border border-purple-100">
-          <h3 className="text-xl font-semibold text-purple-800 mb-4">Amendment Types</h3>
+        <div className="bg-blue-50 p-6 rounded-xl border border-blue-100">
+          <h3 className="text-xl font-semibold text-blue-800 mb-4">Amendment Types</h3>
           <div className="space-y-4">
             <div>
               <div className="flex justify-between mb-1">
@@ -232,7 +233,7 @@ const AmendmentsSection = () => {
                 <span className="font-medium">~30%</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2.5">
-                <div className="bg-purple-400 h-2.5 rounded-full" style={{ width: '30%' }}></div>
+                <div className="bg-blue-300 h-2.5 rounded-full" style={{ width: '30%' }}></div>
               </div>
             </div>
             <div>
@@ -241,7 +242,7 @@ const AmendmentsSection = () => {
                 <span className="font-medium">~65%</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2.5">
-                <div className="bg-purple-600 h-2.5 rounded-full" style={{ width: '65%' }}></div>
+                <div className="bg-blue-500 h-2.5 rounded-full" style={{ width: '65%' }}></div>
               </div>
             </div>
             <div>
@@ -250,7 +251,7 @@ const AmendmentsSection = () => {
                 <span className="font-medium">~5%</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2.5">
-                <div className="bg-purple-800 h-2.5 rounded-full" style={{ width: '5%' }}></div>
+                <div className="bg-blue-700 h-2.5 rounded-full" style={{ width: '5%' }}></div>
               </div>
             </div>
           </div>
@@ -279,7 +280,7 @@ const AmendmentsSection = () => {
               {amendmentData.filter(a => a.important).map((amend, index) => (
                 <tr key={index}>
                   <td className="px-4 py-3 whitespace-nowrap font-medium">{amend.year}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">{amend.count}th Amendment</td>
+                  <td className="px-4 py-3 whitespace-nowrap">{ordinal(amend.count)} Amendment</td>
                   <td className="px-4 py-3">{amend.important}</td>
                 </tr>
               ))}
@@ -292,7 +293,7 @@ const AmendmentsSection = () => {
 };
 
 const FactsSection = () => (
-  <div className="p-8">
+  <div className="p-6 md:p-10">
     <h2 className="text-3xl font-bold text-gray-800 mb-6">Interesting Facts</h2>
     
     <div className="grid md:grid-cols-2 gap-8">
@@ -343,15 +344,15 @@ const FactsSection = () => (
           />
           <FactCard 
             title="Living Document" 
-            value="105 amendments" 
+            value="106 amendments" 
             description="Flexible enough to adapt to changing needs"
           />
         </div>
       </div>
     </div>
     
-    <div className="mt-8 bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-      <h3 className="text-xl font-semibold text-yellow-800 mb-3">Preservation</h3>
+    <div className="mt-8 rounded-xl bg-gray-100 p-6">
+      <h3 className="text-xl font-semibold text-gray-800 mb-3">Preservation</h3>
       <p className="text-gray-700">
         The original copies of the Indian Constitution are kept in special helium-filled cases in the 
         Library of the Parliament of India. The calligraphy was done by Prem Behari Narain Raizada, 
@@ -361,49 +362,58 @@ const FactsSection = () => (
   </div>
 );
 
-const ContributorCard = ({ name, role, contribution, image }) => (
-  <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-    <div className="h-48 bg-gray-200 overflow-hidden">
-      <img 
-        src={`${image}`} 
-        alt={name} 
-        className="w-full h-full object-contain bg-black/60"
-      />
+const ordinal = (n) => {
+  const rem100 = n % 100;
+  if (rem100 >= 11 && rem100 <= 13) return `${n}th`;
+  return `${n}${{ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th'}`;
+};
+
+const initials = (name) =>
+  name
+    .replace(/^(Dr|Sardar)\.?\s+/i, '')
+    .split(/[\s.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('');
+
+const ContributorCard = ({ name, role, contribution, image }) => {
+  // The portraits are hot-linked from third-party proxies; show initials if one fails.
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="group overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-gray-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(30,64,175,0.14)]">
+      <div className="h-52 overflow-hidden bg-gray-200">
+        {failed ? (
+          <div className="flex h-full items-center justify-center bg-blue-100 text-4xl font-extrabold text-blue-700">
+            {initials(name)}
+          </div>
+        ) : (
+          <img
+            src={image}
+            alt={name}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={() => setFailed(true)}
+            className="h-full w-full bg-gray-800 object-contain transition-transform duration-500 group-hover:scale-105"
+          />
+        )}
+      </div>
+      <div className="p-5">
+        <h3 className="m-0 text-xl font-bold text-gray-800">{name}</h3>
+        <p className="m-0 mt-1 mb-2 text-sm font-medium text-blue-600">{role}</p>
+        <p className="m-0 text-gray-700">{contribution}</p>
+      </div>
     </div>
-    <div className="p-4">
-      <h3 className="text-xl font-bold text-gray-800">{name}</h3>
-      <p className="text-sm text-blue-600 mb-2">{role}</p>
-      <p className="text-gray-700">{contribution}</p>
-    </div>
-  </div>
-);
+  );
+};
 
 const FactCard = ({ title, value, description }) => (
-  <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+  <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
     <h4 className="font-medium text-gray-800">{title}</h4>
     <p className="text-blue-600 font-semibold mt-1">{value}</p>
     <p className="text-sm text-gray-600 mt-2">{description}</p>
   </div>
 );
-
-export const Timeline = ({ children }) => (
-  <div className="relative pl-8 sm:pl-32 py-6 group">
-    <div className="absolute left-0 sm:left-20 h-full w-0.5 bg-blue-200"></div>
-    {children}
-  </div>
-);
-
-export const TimelineItem = ({ date, title, description }) => (
-  <div className="relative pb-8 group-last:pb-0">
-    <div className="absolute -left-2 sm:left-18 h-4 w-4 rounded-full bg-blue-600 border-4 border-blue-100"></div>
-    <div className="sm:absolute left-0 sm:w-24 text-sm sm:text-right pr-4 text-gray-500">{date}</div>
-    <div className="sm:ml-32">
-      <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
-      <p className="text-gray-600">{description}</p>
-    </div>
-  </div>
-);
-
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -414,8 +424,8 @@ const AmendmentChart = ({ data }) => {
       {
         label: 'Amendment Count',
         data: data.map(d => d.count),
-        borderColor: 'rgb(99, 102, 241)',
-        backgroundColor: 'rgba(99, 102, 241, 0.5)',
+        borderColor: 'rgb(37, 99, 235)',
+        backgroundColor: 'rgba(37, 99, 235, 0.25)',
         tension: 0.3,
         pointRadius: 5,
         pointHoverRadius: 7
@@ -459,55 +469,94 @@ const AmendmentChart = ({ data }) => {
   return <Line data={chartData} options={options} />;
 };
 
-export const Constitution = () => {
-  const [activeTab, setActiveTab] = useState('overview');
+const TABS = [
+  { id: 'overview', label: 'Overview', Section: OverviewSection },
+  { id: 'making', label: 'Making', Section: MakingSection },
+  { id: 'contributors', label: 'Contributors', Section: ContributorsSection },
+  { id: 'amendments', label: 'Amendments', Section: AmendmentsSection },
+  { id: 'facts', label: 'Facts', Section: FactsSection },
+];
+
+export default function ConstitutionPage() {
+  const [activeTab, setActiveTab] = useState(TABS[0].id);
+  const { Section } = TABS.find((t) => t.id === activeTab);
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Hero Section */}
-      <div className="relative h-96 overflow-hidden">
-        <img 
-          src={ConstitutionImage} 
-          alt="Indian Constitution" 
-          className="w-full h-full object-cover"
+      {/* Hero: the overlay used to be fully opaque, hiding the image entirely. */}
+      <div className="relative h-80 overflow-hidden md:h-96">
+        <motion.img
+          src={courtHierarchyImage}
+          alt=""
+          className="h-full w-full object-cover"
+          initial={{ scale: 1.08 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 1.6, ease: EASE }}
         />
-        <div className="absolute inset-0 bg-linear-to-r from-cyan-500 to-blue-500 flex items-center justify-center">
-          <div className="text-center px-4">
-            <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">The Constitution of India</h1>
-            <p className="text-xl text-gray-200 max-w-3xl mx-auto">
-              Journey of the world's longest written constitution
+        <div className="absolute inset-0 flex items-center justify-center bg-linear-to-r from-blue-900/85 via-blue-700/75 to-blue-500/60">
+          <motion.div
+            className="px-5 text-center"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.15, ease: EASE }}
+          >
+            <span className="text-[13px] font-semibold tracking-[0.14em] text-blue-100 uppercase">Know your roots</span>
+            <h1 className="m-0 mt-3 text-4xl font-extrabold tracking-[-0.02em] text-white md:text-6xl">
+              The Constitution of India
+            </h1>
+            <p className="m-0 mx-auto mt-4 max-w-3xl text-lg text-blue-50 md:text-xl">
+              Journey of the world&apos;s longest written constitution
             </p>
-          </div>
+          </motion.div>
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex justify-around overflow-x-auto pb-2 mb-8">
-          {['overview', 'making', 'contributors', 'amendments', 'facts'].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-6 py-3 rounded-full whitespace-nowrap ${
-                activeTab === tab
-                  ? 'bg-linear-to-t from-sky-500 to-indigo-500 text-white'
-                  : ' bg-blue-200 text-gray-700 hover:bg-blue-500 transition-all duration-500 hover:text-white'
-              }`}
-            >
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
-            </button>
-          ))}
+      <div className="mx-auto w-full max-w-[1320px] px-5 py-8 md:px-[60px]">
+        <div
+          role="tablist"
+          aria-label="Constitution topics"
+          className="sticky top-[76px] z-10 mb-8 flex gap-1 overflow-x-auto rounded-2xl bg-white/90 p-1.5 shadow-sm ring-1 ring-gray-200 backdrop-blur md:justify-center"
+        >
+          {TABS.map((tab) => {
+            const isActive = tab.id === activeTab;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative shrink-0 rounded-xl px-5 py-2.5 font-medium whitespace-nowrap transition-colors duration-200 ${
+                  isActive ? 'text-white' : 'text-gray-700 hover:bg-blue-50 hover:text-blue-700'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="constitution-tab"
+                    className="absolute inset-0 rounded-xl bg-blue-600"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="relative">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Content Sections */}
-        <div className="bg-white rounded-xl shadow-lg overflow-hidden mb-12">
-          {activeTab === 'overview' && <OverviewSection />}
-          {activeTab === 'making' && <MakingSection />}
-          {activeTab === 'contributors' && <ContributorsSection />}
-          {activeTab === 'amendments' && <AmendmentsSection />}
-          {activeTab === 'facts' && <FactsSection />}
+        <div className="mb-12 overflow-hidden rounded-2xl bg-white shadow-lg" role="tabpanel">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -14 }}
+              transition={{ duration: 0.3, ease: EASE }}
+            >
+              <Section />
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </div>
   );
-};
+}

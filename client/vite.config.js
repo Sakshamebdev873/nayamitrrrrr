@@ -1,15 +1,14 @@
+import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import path from 'path';
+
 export default defineConfig({
-  plugins: [
-    tailwindcss(),
-    react(),
-  ],
-   resolve: {
+  plugins: [tailwindcss(), react()],
+  resolve: {
     alias: {
-      '@': path.resolve(__dirname, 'src'),
+      // Import from src/ without relative chains: '@/components/ui/Field'.
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   server: {
@@ -20,8 +19,5 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
     },
-  },
-  optimizeDeps: {
-    include: ['pdfjs-dist/build/pdf.worker.min'],
   },
 });

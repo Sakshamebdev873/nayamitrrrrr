@@ -1,503 +1,313 @@
-import React, { useRef, useState, useEffect } from "react";
-import {
-  Form,
-  useLoaderData,
-  useNavigation,
-  redirect,
-  useSubmit,
-  NavLink,
-  useNavigate,
-  useParams,
-} from "react-router-dom";
-import { Mic, MicOff } from "lucide-react";
-import { LuMessageCirclePlus } from "react-icons/lu";
-import customFetch from "../utils/customFetch"; // Assuming this is your configured axios instance
-import { toast } from "sonner";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { redirect, useLoaderData, useLocation, useNavigate, useNavigation, useParams, useSubmit } from 'react-router';
+import { AnimatePresence, motion } from 'framer-motion';
+import { LogOut, Menu, Mic, MicOff, Scale, SendHorizontal } from 'lucide-react';
+import { toast } from 'sonner';
+import apiClient from '@/api/apiClient';
+import { ROUTES } from '@/constants/routes';
+import { EASE } from '@/constants/motion';
+import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
+import { getErrorMessage } from '@/utils/getErrorMessage';
+import { ChatSidebar } from '@/components/chat/ChatSidebar';
+import { Markdown } from '@/components/ui/Markdown';
+import logoScalesBlue from '@/assets/images/brand/logo-scales-blue.png';
 
-// This function handles the form submission on the server-side
 export const action = async ({ request, params }) => {
-  const { id } = params;
-  const formdata = await request.formData();
-  const data = Object.fromEntries(formdata);
+  const data = Object.fromEntries(await request.formData());
   try {
-    // This POST request sends the user's prompt to the backend
-    const res = await customFetch.post(`/create/${id}`, data);
-    const { msg } = res.data;
-    return msg; // The action returns a response, triggering a re-render
+    const res = await apiClient.post(`/create/${params.userId}`, data);
+    return res.data.msg;
   } catch (error) {
-    console.log(error);
-    toast.error(error?.response?.data?.msg || "An error occurred");
-    return error;
+    toast.error(getErrorMessage(error, 'Could not get a response. Please try again.'));
+    return { error: true };
   }
 };
 
-// This function loads the initial data for the component
 export const loader = async ({ params }) => {
   try {
-    const { id } = params;
-    const { data } = await customFetch.get(`/history/${id}`);
-    return {
-      currentSession: data?.currentSession || null,
-    };
-  } catch (error) {
-    console.log(error);
-    // Redirect to login if fetching history fails (e.g., unauthorized)
-    return redirect("/login");
+    const { data } = await apiClient.get(`/history/${params.userId}`);
+    return { currentSession: data?.currentSession ?? null };
+  } catch {
+    // Unauthorized or unknown user.
+    return redirect(ROUTES.login);
   }
 };
 
-// A utility function to render markdown text to React elements
-const renderMarkdown = (text) => {
-  const lines = text.split("\n");
-  const elements = [];
-  let inCodeBlock = false;
-  let codeLines = [];
-  let listItems = [];
-  let isOrdered = false;
+const SUGGESTIONS = ['How do I file an RTI?', 'Draft an FIR for a stolen phone', 'What are my rights as a tenant?'];
 
-  const parseInline = (line) => {
-    line = line.replace(
-      /\*\*(.*?)\*\*/g,
-      (_, match) => `<strong>${match}</strong>`
-    );
-    return line.split(/(\[.*?\]\(.*?\))/g).map((part, i) => {
-      const match = part.match(/\[(.*?)\]\((.*?)\)/);
-      if (match) {
-        return (
-          <a
-            key={i}
-            href={match[2]}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-600 underline hover:text-blue-800"
-          >
-            {match[1]}
-          </a>
-        );
-      } else {
-        return <span key={i} dangerouslySetInnerHTML={{ __html: part }} />;
-      }
-    });
-  };
+function TypingIndicator() {
+  return (
+    <motion.div className="flex justify-start" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+      <div
+        className="flex items-center gap-1.5 rounded-2xl rounded-bl-md bg-blue-100 px-4 py-3.5"
+        role="status"
+        aria-label="Nyay Mitra is typing"
+      >
+        {[0, 150, 300].map((delay) => (
+          <span
+            key={delay}
+            className="h-2 w-2 animate-typing rounded-full bg-blue-600"
+            style={{ animationDelay: `${delay}ms` }}
+          />
+        ))}
+      </div>
+    </motion.div>
+  );
+}
 
-  const flushList = () => {
-    if (listItems.length > 0) {
-      const ListTag = isOrdered ? "ol" : "ul";
-      elements.push(
-        <ListTag
-          key={`list-${elements.length}`}
-          className={`${
-            isOrdered ? "list-decimal" : "list-disc"
-          } pl-6 space-y-2 mt-4 mb-4 text-gray-800`}
-        >
-          {listItems.map((item, i) => (
-            <li key={i} className="leading-snug mt-2 mb-2">
-              {parseInline(item)}
-            </li>
-          ))}
-        </ListTag>
-      );
-      listItems = [];
-    }
-  };
-
-  for (let i = 0; i < lines.length; i++) {
-    let line = lines[i];
-
-    if (line.startsWith("```")) {
-      flushList();
-      if (!inCodeBlock) {
-        inCodeBlock = true;
-        codeLines = [];
-      } else {
-        inCodeBlock = false;
-        elements.push(
-          <pre
-            key={`code-${i}`}
-            className="bg-gray-900 text-white p-4 rounded-md overflow-x-auto my-4 text-sm font-mono"
-          >
-            <code>{codeLines.join("\n")}</code>
-          </pre>
-        );
-      }
-      continue;
-    }
-
-    if (inCodeBlock) {
-      codeLines.push(line);
-      continue;
-    }
-
-    if (/^### /.test(line)) {
-      flushList();
-      elements.push(
-        <h3
-          key={i}
-          className="text-lg font-medium text-gray-800 mt-4 mb-3 leading-snug"
-        >
-          <strong>{line.replace(/^### /, "")}</strong>
-        </h3>
-      );
-    } else if (/^## /.test(line)) {
-      flushList();
-      elements.push(
-        <h2
-          key={i}
-          className="text-xl font-semibold text-gray-800 mt-6 mb-4 leading-tight"
-        >
-          <strong>{line.replace(/^## /, "")}</strong>
-        </h2>
-      );
-    } else if (/^# /.test(line)) {
-      flushList();
-      elements.push(
-        <h1
-          key={i}
-          className="text-2xl font-bold text-gray-800 mt-8 mb-6 leading-tight"
-        >
-          <strong>{line.replace(/^# /, "")}</strong>
-        </h1>
-      );
-    } else if (/^[-*] /.test(line)) {
-      if (isOrdered) flushList();
-      isOrdered = false;
-      listItems.push(line.replace(/^[-*] /, ""));
-    } else if (/^\d+\. /.test(line)) {
-      if (!isOrdered) flushList();
-      isOrdered = true;
-      listItems.push(line.replace(/^\d+\. /, ""));
-    } else if (line.trim() === "") {
-      flushList();
-    } else {
-      flushList();
-      elements.push(
-        <p key={i} className="text-gray-700 mt-2 mb-2 leading-relaxed">
-          {parseInline(line)}
-        </p>
-      );
-    }
-  }
-
-  flushList();
-
-  return elements;
-};
-
-const Chat = () => {
+export default function ChatPage() {
   const { currentSession } = useLoaderData();
+  const { userId } = useParams();
   const navigation = useNavigation();
   const submit = useSubmit();
-  const formRef = useRef();
-  const inputRef = useRef();
-  const { id } = useParams();
-  const messagesEndRef = useRef(null);
-const [messages, setMessages] = useState(
-  Array.isArray(currentSession?.messages) ? currentSession.messages : []
-);
-
-  const [isRecording, setIsRecording] = useState(false);
-  const recognitionRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const inputRef = useRef(null);
+  const messagesEndRef = useRef(null);
+  const handledPromptRef = useRef(false);
 
-  // Update messages when loader data changes (e.g., on navigation)
+  const [messages, setMessages] = useState(() => currentSession?.messages ?? []);
+  const [draft, setDraft] = useState('');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const speech = useSpeechRecognition({
+    onTranscript: setDraft,
+    continuous: true,
+    onUnsupported: () => toast.error('Voice input is not supported in this browser.'),
+    onError: (error) => toast.error(`Voice input error: ${error}`),
+  });
+
+  // A submission is in flight for both the action ("submitting") and the reload after it ("loading").
+  const isThinking = navigation.state !== 'idle' && navigation.formMethod != null;
+
   useEffect(() => {
-    setMessages(currentSession?.messages || []);
+    setMessages(currentSession?.messages ?? []);
   }, [currentSession]);
 
-  // Scroll to the bottom of the chat on new messages
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [messages, isThinking]);
 
-  const startVoiceRecognition = () => {
-    if (!("webkitSpeechRecognition" in window)) {
-      toast.error("Speech Recognition not supported in this browser.");
-      return;
+  const sendPrompt = useCallback(
+    (text) => {
+      const prompt = text.trim();
+      if (!prompt) return;
+      setMessages((prev) => [...prev, { role: 'user', prompt }]);
+      // replace: don't push a history entry per message, and drop any handed-over state.
+      submit({ prompt }, { method: 'post', replace: true });
+    },
+    [submit],
+  );
+
+  // The home page hands over the visitor's question via navigation state.
+  useEffect(() => {
+    const prompt = location.state?.prompt;
+    if (prompt && !handledPromptRef.current) {
+      handledPromptRef.current = true;
+      sendPrompt(prompt);
     }
+  }, [location.state, sendPrompt]);
 
-    const recognition = new window.webkitSpeechRecognition();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = "en-US";
-    recognitionRef.current = recognition;
-
-    recognition.onstart = () => setIsRecording(true);
-
-    recognition.onresult = (event) => {
-      let interimTranscript = "";
-      let finalTranscript = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const transcript = event.results[i].transcript;
-        if (event.results[i].isFinal) {
-          finalTranscript += transcript;
-        } else {
-          interimTranscript += transcript;
-        }
-      }
-      if (inputRef.current) {
-        inputRef.current.value = finalTranscript + interimTranscript;
-      }
-    };
-
-    recognition.onerror = (event) => {
-      console.error("Speech recognition error:", event.error);
-      if (event.error !== "no-speech") {
-        toast.error("Speech recognition error: " + event.error);
-      }
-      stopVoiceRecognition();
-    };
-
-    recognition.onend = () => setIsRecording(false);
-
-    recognition.start();
-  };
-
-  const stopVoiceRecognition = () => {
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-      recognitionRef.current = null;
-    }
-    setIsRecording(false);
-  };
-
-  const toggleRecording = () => {
-    if (isRecording) {
-      stopVoiceRecognition();
-    } else {
-      startVoiceRecognition();
-    }
-  };
-
-  // --- NEW HANDLE SUBMIT FUNCTION ---
   const handleSubmit = (event) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const prompt = formData.get("prompt");
-
-    // Prevent submission of empty messages
-    if (!prompt?.trim()) {
-      return;
-    }
-
-    // 1. Optimistically update the UI with the user's message
-    const userMessage = { role: "user", prompt };
-    setMessages((prevMessages) => [...prevMessages, userMessage]);
-
-    // 2. Programmatically submit the form to the React Router action
-    submit(event.currentTarget, { method: "post" });
-
-    // 3. Reset the form to clear the input field
-    formRef.current.reset();
+    if (isThinking) return;
+    speech.stop();
+    sendPrompt(draft);
+    setDraft('');
   };
-
-  const Sidebardata = [
-    { img: "/assist.png", text: "Legal Assistant", path: `/chat/${id}` },
-    { img: "/docu.png", text: "Document Simplifier", path: "/analyst" },
-    { img: "/brain2.png", text: "Roots", path: "/root" },
-    { img: "/docu.png", text: "Draft FIR/RTI", path: "/legalAssistance" },
-    { img: "/w2.png", text: "Cyber Section", path: "/cybersection" },
-    { img: "/history (1).png", text: "Recent Chats", path: `/history/${id}`},
-    { img: "/laws.png", text: "State Wise Laws", path: "/lawforstate" },
-    { img: "/w1.png", text: "Survey", path: "/survey" },
-    { img: "/n1.png", text: "Case Analysis", path: "/dashboard" },
-    { img: '/case2.png', text: "Case Helper", path: `/caseHelper/${id}` },
-    { img: '/history (1).png', text: "Case History", path: `/caseHistory/${id}`}
-  ];
 
   const handleLogout = async () => {
     try {
-      await customFetch.get("/logout");
-      toast.success("Successfully logged Out....");
-      navigate("/");
-    } catch (error) {
-      console.log(error);
-      toast.error("Logout failed.");
+      await apiClient.get('/logout');
+      toast.success('Logged out');
+      navigate(ROUTES.home);
+    } catch {
+      toast.error('Logout failed.');
     }
   };
 
   const handleNewChat = async () => {
     try {
-      setMessages([]);
-      await customFetch.get(`/new/${id}`);
-      // After creating a new session, refetch history to update UI
-      const { data } = await customFetch.get(`/history/${id}`);
-      setMessages(data?.currentSession?.messages);
-      toast.success("New chat session created");
-    } catch (error) {
-      console.log(error);
-      toast.error("Failed to create new session");
+      await apiClient.get(`/new/${userId}`);
+      const { data } = await apiClient.get(`/history/${userId}`);
+      setMessages(data?.currentSession?.messages ?? []);
+      setDrawerOpen(false);
+      toast.success('New chat started');
+      inputRef.current?.focus();
+    } catch {
+      toast.error('Failed to start a new chat');
     }
   };
 
   return (
-    <div className="flex h-screen overflow-hidden ">
-      {/* Sidebar */}
-      <div className="w-[20vw] h-full bg-[#3c32b5] flex-shrink-0 flex flex-col">
-        <div className="h-[77px] border-b border-gray-200 flex justify-center items-center gap-4">
-          <img src="/chat.png" alt="chat" className="w-[30px] h-[24px]" />
-          <h1 className="text-[20px] font-semibold text-white">Nyay Mitra</h1>
-          <button
-            type="button"
-            onClick={handleNewChat}
-            className="bg-[#3c32b5] text-yellow-300 ml-3 hover:scale-105 transition-all duration-300 p-1 text-2xl"
-          >
-            <LuMessageCirclePlus />
-          </button>
-        </div>
-        <div className="flex flex-col flex-1 overflow-y-auto text-white">
-          {Sidebardata.map((item, index) => {
-            const { img, text, path } = item;
-            const isResourceHeader = index === 6;
-            const isCase = index === 9; // Adjusted index for Case
-            return (
-              <div key={index}>
-                {isResourceHeader && (
-                  <h1 className="px-4 font-normal text-[14px] leading-[100%] text-[#FFFFFF99] mt-4">
-                    Resources
-                  </h1>
-                )}
-                {isCase && (
-                  <h1 className="px-4 font-normal text-[14px] leading-[100%] text-[#FFFFFF99] mt-4">
-                    Case
-                  </h1>
-                )}
-                <NavLink
-                  to={path}
-                  className={({ isActive }) =>
-                    `flex gap-4 py-3.5 px-6 mt-2 ${
-                      isActive
-                        ? "text-yellow-400 bg-white/10 rounded-lg"
-                        : "text-white"
-                    }`
-                  }
-                >
-                  <img src={img} alt={text} className="w-[18px] h-[16px] text-white/100" />
-                  <p className="font-normal text-[14px] leading-[14px]">
-                    {text}
-                  </p>
-                </NavLink>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+    <div className="flex h-dvh overflow-hidden bg-gray-100">
+      {/* Desktop sidebar */}
+      <aside className="hidden w-[272px] shrink-0 md:block">
+        <ChatSidebar userId={userId} onNewChat={handleNewChat} />
+      </aside>
 
-      {/* Chat Panel */}
-      <div className="flex flex-col flex-1 h-full">
-        {/* Header */}
-        <div className="flex justify-between items-center h-[77px] bg-[#4338CA] px-4 shadow-md">
-          <div className="flex items-center">
-            <div className="w-[55px] h-[45px] rounded-2xl flex justify-center items-center bg-white">
-              <img src="/Frame.png" alt="icon" className="w-[41px] h-[36px]" />
+      {/* Mobile drawer */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <>
+            <motion.div
+              className="fixed inset-0 z-40 bg-black/40 md:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setDrawerOpen(false)}
+            />
+            <motion.aside
+              className="fixed inset-y-0 left-0 z-50 w-[280px] shadow-2xl md:hidden"
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.3, ease: EASE }}
+            >
+              <ChatSidebar userId={userId} onNewChat={handleNewChat} onNavigate={() => setDrawerOpen(false)} />
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-[72px] shrink-0 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 md:px-6">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open menu"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 md:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100">
+              <img src={logoScalesBlue} alt="" className="h-6 w-[30px]" />
+            </span>
+            <div className="flex flex-col">
+              <h1 className="m-0 text-lg font-bold text-gray-800">Legal Assistant</h1>
+              <span className="flex items-center gap-1.5 text-xs text-gray-500">
+                <span className="h-1.5 w-1.5 rounded-full bg-green-500" aria-hidden="true" />
+                {isThinking ? 'Thinking…' : 'Online'}
+              </span>
             </div>
-            <h1 className="text-white text-[20px] font-normal ml-4">
-              Legal Assistant
-            </h1>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="px-4 py-2 bg-red-600 cursor-pointer hover:scale-105 transition-all duration-300 hover:bg-red-500 text-white rounded-[8px] shadow-lg"
+            className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
           >
-            Logout
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Logout</span>
           </button>
-        </div>
+        </header>
 
-        {/* Chat content area */}
-        <div className="flex-1 overflow-y-auto p-6 bg-gray-100 space-y-4">
-          {messages && messages.length > 0 ? (
-            messages.map((msg, index) => (
-              <div
-                key={index}
-                className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+        <div className="flex-1 overflow-y-auto px-4 py-6 md:px-8" aria-live="polite">
+          <div className="mx-auto flex max-w-4xl flex-col gap-4">
+            {messages.length === 0 && !isThinking ? (
+              <motion.div
+                className="flex min-h-[55vh] flex-col items-center justify-center gap-4 text-center"
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.4, ease: EASE }}
               >
-                <div
-                  className={`max-w-[75%] p-4 rounded-lg shadow whitespace-pre-wrap ${
-                    msg.role === "user"
-                      ? "bg-white border border-gray-300"
-                      : "bg-[#E0E7FF]"
-                  }`}
+                <motion.span
+                  className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg"
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
                 >
-                  {msg.role === "user" ? (
-                    <p className="text-sm text-gray-800">{msg.prompt}</p>
-                  ) : (
-                    <div>{renderMarkdown(msg.response)}</div>
-                  )}
+                  <Scale className="h-8 w-8" aria-hidden="true" />
+                </motion.span>
+                <h2 className="m-0 text-xl font-bold text-gray-800">How can I help you with the law today?</h2>
+                <p className="m-0 max-w-md text-sm text-gray-500">
+                  Ask about RTI drafting, FIR generation, or your rights in any situation.
+                </p>
+                <div className="mt-2 flex flex-wrap justify-center gap-2">
+                  {SUGGESTIONS.map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => sendPrompt(suggestion)}
+                      className="rounded-full border border-blue-200 bg-white px-3.5 py-2 text-sm font-medium text-blue-700 transition-all hover:-translate-y-0.5 hover:bg-blue-50"
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
                 </div>
-              </div>
-            ))
-          ) : (
-            <div className="flex flex-col items-center justify-center h-full text-center animate-fade-in">
-              <div className="text-5xl mb-4">⚖️</div>
-              <h2 className="text-xl font-semibold text-gray-700 mb-2">
-                How can I help you with laws today?
-              </h2>
-              <p className="text-sm text-gray-500 max-w-md">
-                Ask about <span className="font-medium text-blue-500">RTI drafting</span>,
-                <span className="font-medium text-green-500"> FIR generation</span>, or
-                <span className="font-medium text-purple-500"> legal advice</span>.
-              </p>
-            </div>
-          )}
-          {navigation.state === "submitting" && (
-            <div className="flex justify-start">
-              <div className="max-w-[75%] p-4 rounded-lg shadow bg-[#E0E7FF] flex items-center gap-3">
-                <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>
-                <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse delay-75"></div>
-                <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse delay-150"></div>
-              </div>
-            </div>
-          )}
-          <div ref={messagesEndRef} />
+              </motion.div>
+            ) : (
+              messages.map((msg, index) => {
+                const isUser = msg.role === 'user';
+                return (
+                  <motion.div
+                    key={msg._id ?? index}
+                    className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, ease: EASE }}
+                  >
+                    <div
+                      className={`max-w-[88%] px-4 py-3 shadow-sm md:max-w-[75%] ${
+                        isUser
+                          ? 'rounded-2xl rounded-br-md bg-blue-600 text-white'
+                          : 'rounded-2xl rounded-bl-md border border-gray-200 bg-white'
+                      }`}
+                    >
+                      {isUser ? (
+                        <p className="m-0 text-[15px] whitespace-pre-wrap">{msg.prompt}</p>
+                      ) : (
+                        <Markdown>{msg.response}</Markdown>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })
+            )}
+            <AnimatePresence>{isThinking && <TypingIndicator />}</AnimatePresence>
+            <div ref={messagesEndRef} />
+          </div>
         </div>
 
-        {/* Chat input bar */}
-        <div className="p-4 bg-white border-t border-gray-200">
-          {/* --- MODIFIED: Added onSubmit to the Form --- */}
-          <Form
-            ref={formRef}
-            method="post"
-            onSubmit={handleSubmit}
-            className="flex gap-4 max-w-4xl mx-auto"
-          >
+        <div className="shrink-0 border-t border-gray-200 bg-white p-3 md:p-4">
+          <form onSubmit={handleSubmit} className="mx-auto flex max-w-4xl items-center gap-2 md:gap-3">
             <button
               type="button"
-              onClick={toggleRecording}
-              className={`p-3 rounded-md cursor-pointer border ${
-                isRecording
-                  ? "bg-red-100 text-red-600 border-red-300"
-                  : "bg-gray-100 border-gray-300"
-              } flex items-center justify-center transition-colors duration-200`}
-              title={isRecording ? "Stop recording" : "Start recording"}
+              onClick={speech.toggle}
+              aria-pressed={speech.isRecording}
+              aria-label={speech.isRecording ? 'Stop voice input' : 'Start voice input'}
+              className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                speech.isRecording ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
             >
-              {isRecording ? (
-                <MicOff className="w-5 h-5" />
-              ) : (
-                <Mic className="w-5 h-5" />
+              {speech.isRecording && (
+                <span className="absolute inset-0 animate-ping rounded-xl bg-red-300 opacity-40" aria-hidden="true" />
               )}
+              {speech.isRecording ? <MicOff className="relative h-5 w-5" /> : <Mic className="h-5 w-5" />}
             </button>
+            <label htmlFor="chat-input" className="sr-only">
+              Your question
+            </label>
             <input
-              type="text"
-              name="prompt"
+              id="chat-input"
               ref={inputRef}
-              placeholder={
-                navigation.state === "submitting" ? "Nyay Mitra is thinking..." : "Ask anything..."
-              }
-              className="flex-1 px-4 h-[44px] border border-[#E5E7EB] shadow-sm rounded-[8px] outline-none focus:ring-2 focus:ring-indigo-500"
-              disabled={navigation.state === "submitting"}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder={isThinking ? 'Nyay Mitra is thinking…' : 'Ask anything…'}
+              autoComplete="off"
+              className="h-11 min-w-0 flex-1 rounded-xl border border-gray-300 px-4 text-[15px] shadow-sm transition-colors outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30"
             />
-            <button
+            <motion.button
               type="submit"
-              disabled={navigation.state === "submitting"}
-              className="bg-[#4F46E5] cursor-pointer text-white px-6 h-[44px] hover:bg-indigo-700 transition-all duration-300 rounded-[8px] disabled:bg-indigo-300 disabled:cursor-not-allowed"
+              disabled={isThinking || !draft.trim()}
+              whileTap={{ scale: 0.95 }}
+              aria-label="Send"
+              className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-blue-600 px-4 font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300 md:px-5"
             >
-              Send
-            </button>
-          </Form>
+              <SendHorizontal className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Send</span>
+            </motion.button>
+          </form>
         </div>
       </div>
     </div>
   );
-};
-
-export default Chat;
+}

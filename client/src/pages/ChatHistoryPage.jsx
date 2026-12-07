@@ -1,280 +1,227 @@
-import React, { useState, useEffect } from 'react';
-import customFetch from '../utils/customFetch';
-import { History, User, Bot, Trash2, RotateCw, ChevronRight, MessageSquare } from 'lucide-react';
-import { useLoaderData, useNavigate, useParams, useRevalidator } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { redirect, useLoaderData, useNavigate, useParams } from 'react-router';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Bot, ChevronRight, History as HistoryIcon, MessageSquare, RotateCw, Trash2, User } from 'lucide-react';
 import { toast } from 'sonner';
+import apiClient from '@/api/apiClient';
+import { getErrorMessage } from '@/utils/getErrorMessage';
+import { ROUTES } from '@/constants/routes';
+import { Markdown } from '@/components/ui/Markdown';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EASE } from '@/constants/motion';
 
 export const loader = async ({ params }) => {
   try {
-    const { id } = params;
-    const { data } = await customFetch.get(`/history/${id}`);
+    const { data } = await apiClient.get(`/history/${params.userId}`);
     return data;
-  } catch (error) {
-    console.error("Loader error:", error);
-    throw error;
+  } catch {
+    return redirect(ROUTES.login);
   }
 };
 
-const renderMarkdown = (text) => {
-  if (!text) return '';
-  return text
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/```([^`]+)```/g, '<pre class="bg-gray-800 text-white p-2 rounded-md overflow-x-auto"><code>$1</code></pre>')
-    .replace(/`([^`]+)`/g, '<code class="bg-gray-100 px-1 rounded">$1</code>')
-    .replace(/\n/g, '<br />');
-};
-
-const HHistory = () => {
+export default function ChatHistoryPage() {
   const initialData = useLoaderData();
-  const [sessions, setSessions] = useState(initialData);
-  const [selectedSessionId, setSelectedSessionId] = useState(null);
-  const [isDeleting, setIsDeleting] = useState(null);
-  const [isContinuing, setIsContinuing] = useState(null);
-  const { revalidate } = useRevalidator();
+  const { userId } = useParams();
   const navigate = useNavigate();
-  const { id } = useParams();
+  const [sessions, setSessions] = useState(initialData?.otherSessions ?? []);
+  const [selectedId, setSelectedId] = useState(null);
+  const [busyId, setBusyId] = useState(null);
 
-  // Sync with loader data
   useEffect(() => {
-    setSessions(initialData);
+    setSessions(initialData?.otherSessions ?? []);
   }, [initialData]);
 
-  const handleDeleteChat = async (sessionId) => {
-    if (!window.confirm("Are you sure you want to delete this chat?")) return;
-    
-    setIsDeleting(sessionId);
+  const selected = sessions.find((s) => s.sessionId === selectedId);
+
+  const handleDelete = async (sessionId) => {
+    if (!window.confirm('Delete this chat? This cannot be undone.')) return;
+    setBusyId(sessionId);
+    const previous = sessions;
+    setSessions((prev) => prev.filter((s) => s.sessionId !== sessionId));
+    if (selectedId === sessionId) setSelectedId(null);
     try {
-      // Optimistic update
-      setSessions(prev => ({
-        ...prev,
-        otherSessions: prev.otherSessions.filter(s => s.sessionId !== sessionId)
-      }));
-
-      // Server deletion
-      const { data } = await customFetch.post(`/delete/${id}`, { sessionId });
-      
-      if (!data.success) throw new Error(data.message || "Deletion failed");
-
-      // Dual validation
-      await Promise.all([
-        revalidate(),
-        customFetch.get(`/history/${id}`).then(({ data }) => {
-          setSessions(data);
-        })
-      ]);
-
-      toast.success("Chat deleted successfully");
-      if (selectedSessionId === sessionId) setSelectedSessionId(null);
+      const { data } = await apiClient.post(`/delete/${userId}`, { sessionId });
+      if (!data.success) throw new Error(data.message || 'Deletion failed');
+      toast.success('Chat deleted');
     } catch (error) {
-      // Revert on error
-      const { data } = await customFetch.get(`/history/${id}`);
-      setSessions(data);
-      toast.error(error.message || "Failed to delete chat");
+      setSessions(previous);
+      toast.error(getErrorMessage(error, error.message || 'Failed to delete chat'));
     } finally {
-      setIsDeleting(null);
+      setBusyId(null);
     }
   };
 
-  const handleContinueChat = async (sessionId) => {
-    setIsContinuing(sessionId);
+  const handleContinue = async (sessionId) => {
+    setBusyId(sessionId);
     try {
-      const { data } = await customFetch.post('/change', { sessionId });
-      console.log(data);
-      
-      if (data.msg) {
-        navigate(`/chat/${id}`);
-        toast.success("Chat session resumed");
-      } else {
-        throw new Error(data.message || "Failed to continue chat");
-      }
+      const { data } = await apiClient.post('/change', { sessionId });
+      if (!data.msg) throw new Error('Failed to continue chat');
+      toast.success('Chat resumed');
+      navigate(ROUTES.chat(userId));
     } catch (error) {
-      toast.error(error.message || "Error continuing chat");
-    } finally {
-      setIsContinuing(null);
+      toast.error(getErrorMessage(error, error.message));
+      setBusyId(null);
     }
   };
-
-  const selectedSession = sessions.otherSessions.find(
-    session => session.sessionId === selectedSessionId
-  );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
-      {/* Sidebar */}
-      <div className="w-80 border-r border-gray-200 bg-white p-4 overflow-y-auto">
-        <div className="flex items-center gap-2 mb-6">
-          <History className="text-blue-600" size={20} />
-          <h1 className="text-xl font-bold text-gray-800">Chat History</h1>
-        </div>
-
-        {sessions.otherSessions.length > 0 ? (
-          <div className="space-y-2">
-            {sessions.otherSessions.map((session) => (
-              <motion.div
-                key={session.sessionId}
-                layout
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="relative group"
-              >
-                <button
-                  onClick={() => setSelectedSessionId(session.sessionId)}
-                  disabled={isDeleting === session.sessionId || isContinuing === session.sessionId}
-                  className={`w-full text-left p-3 rounded-lg flex items-center justify-between ${
-                    selectedSessionId === session.sessionId
-                      ? 'bg-blue-50 border-l-2 border-blue-500'
-                      : 'hover:bg-gray-100'
-                  } transition-colors ${
-                    (isDeleting === session.sessionId || isContinuing === session.sessionId) 
-                      ? 'opacity-70' : ''
-                  }`}
-                >
-                  <span className="truncate text-sm font-medium">
-                    {session.title || "Untitled Chat"}
-                  </span>
-                  <ChevronRight className="h-4 w-4 text-gray-400" />
-                  {(isDeleting === session.sessionId || isContinuing === session.sessionId) && (
-                    <div className="absolute right-3">
-                      <RotateCw className="animate-spin h-4 w-4 text-blue-500" />
-                    </div>
-                  )}
-                </button>
-
-                <div className="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleContinueChat(session.sessionId);
-                    }}
-                    className="p-1 rounded-full bg-green-50 hover:bg-green-100 text-green-600"
-                    title="Continue chat"
-                    disabled={isContinuing === session.sessionId}
-                  >
-                    <MessageSquare size={16} />
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteChat(session.sessionId);
-                    }}
-                    className="p-1 rounded-full bg-red-50 hover:bg-red-100 text-red-600"
-                    title="Delete chat"
-                    disabled={isDeleting === session.sessionId}
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-8 text-gray-500">
-            <p>No chat history found</p>
-            <p className="text-sm mt-1">Start new chats to see them here</p>
-          </div>
-        )}
-      </div>
-
-      {/* Chat Viewer */}
-      <div className="flex-1 overflow-y-auto bg-white p-6">
-        {selectedSession ? (
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={selectedSessionId}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="max-w-3xl mx-auto"
-            >
-              <div className="mb-6 flex justify-between items-center">
-                <div>
-                  <h2 className="text-xl font-bold text-gray-800 mb-1">
-                    {selectedSession.title || "Chat Details"}
-                  </h2>
-                  <p className="text-sm text-gray-500">
-                    {new Date(selectedSession.createdAt).toLocaleString()}
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleContinueChat(selectedSessionId)}
-                  disabled={isContinuing === selectedSessionId}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-70"
-                >
-                  {isContinuing === selectedSessionId ? (
-                    <>
-                      <RotateCw className="animate-spin h-4 w-4" />
-                      Continuing...
-                    </>
-                  ) : (
-                    <>
-                      <MessageSquare size={16} />
-                      Continue Chat
-                    </>
-                  )}
-                </button>
+    <>
+      <PageHeader
+        eyebrow="Your conversations"
+        title="Chat history"
+        icon={HistoryIcon}
+        description="Revisit earlier answers or pick up a conversation where you left off."
+      />
+      <section className="px-5 py-10 md:px-[60px]">
+        <div className="mx-auto grid w-full max-w-[1320px] grid-cols-1 gap-6 lg:grid-cols-[340px_1fr]">
+          {/* Session list */}
+          <div className="flex flex-col gap-2 lg:sticky lg:top-24 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+            {sessions.length === 0 ? (
+              <div className="rounded-2xl bg-gray-100 px-6 py-10 text-center text-gray-600">
+                <p className="m-0 font-medium">No chat history yet</p>
+                <p className="m-0 mt-1 text-sm">Your previous conversations will appear here.</p>
               </div>
-
-              <div className="space-y-6">
-                {selectedSession.messages
-                  .reduce((acc, msg, i, arr) => {
-                    if (msg.role === "user" && arr[i+1]?.role === "assistant") {
-                      acc.push({
-                        prompt: msg.prompt,
-                        response: arr[i+1].response
-                      });
-                    }
-                    return acc;
-                  }, [])
-                  .map((msg, idx) => (
+            ) : (
+              <AnimatePresence initial={false}>
+                {sessions.map((session, i) => {
+                  const isSelected = session.sessionId === selectedId;
+                  const isBusy = busyId === session.sessionId;
+                  return (
                     <motion.div
-                      key={idx}
-                      initial={{ y: 10, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      transition={{ delay: idx * 0.05 }}
-                      className="border-b border-gray-100 pb-6 last:border-0"
+                      key={session.sessionId}
+                      layout
+                      initial={{ opacity: 0, x: -12 }}
+                      animate={{ opacity: 1, x: 0, transition: { delay: Math.min(i * 0.04, 0.4) } }}
+                      exit={{ opacity: 0, x: -12, height: 0 }}
+                      className={`flex items-center gap-1 rounded-xl border-2 bg-white pr-2 transition-colors ${
+                        isSelected ? 'border-blue-500' : 'border-transparent hover:border-blue-200'
+                      } ${isBusy ? 'opacity-60' : ''}`}
                     >
-                      <div className="flex items-start gap-3 mb-3">
-                        <div className="bg-blue-100 p-2 rounded-full">
-                          <User className="text-blue-600" size={18} />
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-medium text-gray-800">User</p>
-                          <p className="text-gray-700 mt-1">{msg.prompt}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-3">
-                        <div className="bg-green-100 p-2 rounded-full">
-                          <Bot className="text-green-600" size={18} />
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-medium text-gray-800">Assistant</p>
-                          <div
-                            className="prose prose-sm mt-1 text-gray-700"
-                            dangerouslySetInnerHTML={{
-                              __html: renderMarkdown(msg.response)
-                            }}
-                          />
-                        </div>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(session.sessionId)}
+                        aria-pressed={isSelected}
+                        className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3.5 text-left"
+                      >
+                        <MessageSquare className="h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
+                        <span className="flex min-w-0 flex-col">
+                          <span className="truncate text-sm font-semibold text-gray-800">
+                            {session.title || 'Untitled chat'}
+                          </span>
+                          {session.createdAt && (
+                            <span className="text-xs text-gray-500">
+                              {new Date(session.createdAt).toLocaleDateString()}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                      {isBusy ? (
+                        <RotateCw className="h-4 w-4 animate-spin text-blue-500" aria-label="Working" />
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleContinue(session.sessionId)}
+                            aria-label={`Continue "${session.title || 'Untitled chat'}"`}
+                            title="Continue chat"
+                            className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-green-50 hover:text-green-600"
+                          >
+                            <ChevronRight className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(session.sessionId)}
+                            aria-label={`Delete "${session.title || 'Untitled chat'}"`}
+                            title="Delete chat"
+                            className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </>
+                      )}
                     </motion.div>
-                  ))}
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        ) : (
-          <div className="flex flex-col items-center justify-center h-full text-gray-500">
-            <Bot size={48} className="mb-4 text-gray-300" />
-            <p className="text-lg">Select a chat from the sidebar</p>
-            <p className="text-sm mt-1">or start a new conversation</p>
+                  );
+                })}
+              </AnimatePresence>
+            )}
           </div>
-        )}
-      </div>
-    </div>
-  );
-};
 
-export default HHistory;
+          {/* Conversation viewer */}
+          <div className="min-h-[50vh] rounded-2xl bg-white p-5 shadow-[0_4px_12px_rgba(0,0,0,0.08)] ring-1 ring-gray-100 md:p-8">
+            <AnimatePresence mode="wait">
+              {selected ? (
+                <motion.div
+                  key={selected.sessionId}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.25, ease: EASE }}
+                  className="flex flex-col gap-6"
+                >
+                  <div className="flex flex-col gap-3 border-b border-gray-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <h2 className="m-0 text-xl font-bold text-gray-800">{selected.title || 'Chat details'}</h2>
+                      {selected.createdAt && (
+                        <p className="m-0 mt-1 text-sm text-gray-500">{new Date(selected.createdAt).toLocaleString()}</p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleContinue(selected.sessionId)}
+                      disabled={busyId === selected.sessionId}
+                      className="inline-flex items-center gap-2 self-start rounded-xl bg-blue-600 px-4 py-2.5 font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-70"
+                    >
+                      <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                      Continue chat
+                    </button>
+                  </div>
+
+                  {selected.messages.map((msg, idx) => {
+                    const isUser = msg.role === 'user';
+                    return (
+                      <motion.div
+                        key={msg._id ?? idx}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: Math.min(idx * 0.04, 0.5) }}
+                        className="flex items-start gap-3"
+                      >
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                            isUser ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                          }`}
+                        >
+                          {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="m-0 mb-1 text-sm font-semibold text-gray-800">{isUser ? 'You' : 'Nyay Mitra'}</p>
+                          {isUser ? (
+                            <p className="m-0 text-[15px] whitespace-pre-wrap text-gray-700">{msg.prompt}</p>
+                          ) : (
+                            <Markdown>{msg.response}</Markdown>
+                          )}
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="empty"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="flex h-full min-h-[40vh] flex-col items-center justify-center gap-2 text-center text-gray-500"
+                >
+                  <Bot className="mb-2 h-12 w-12 text-gray-300" aria-hidden="true" />
+                  <p className="m-0 text-lg font-medium">Select a chat to view it</p>
+                  <p className="m-0 text-sm">or start a new conversation from the assistant.</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

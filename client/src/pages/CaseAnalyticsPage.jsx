@@ -1,386 +1,197 @@
-// src/components/Dashboard.jsx
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement } from 'chart.js';
 import { Pie, Bar } from 'react-chartjs-2';
+import CountUp from 'react-countup';
 import { ArrowUpIcon, ArrowDownIcon, CalendarIcon, ChartBarIcon } from '@heroicons/react/24/outline';
+import { BarChart3, Info } from 'lucide-react';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Reveal, Stagger, StaggerItem } from '@/components/ui/Reveal';
+import { CASE_STATISTICS } from '@/data/caseStatistics';
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement);
+ChartJS.defaults.font.family = 'Montserrat';
 
-export const Dashboard = () => {
+const PERIODS = [
+  { id: '1year', label: '1 Year' },
+  { id: '2year', label: '2 Years' },
+  { id: '5year', label: '5 Years' },
+];
+
+const PANEL_CLASS = 'rounded-2xl bg-white p-6 shadow-[0_4px_12px_rgba(0,0,0,0.08)] ring-1 ring-gray-100';
+
+export default function CaseAnalyticsPage() {
   const [activePeriod, setActivePeriod] = useState('1year');
-  const [dashboardData, setDashboardData] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  // Mock data that matches official dashboard
-  useEffect(() => {
-    const fetchData = async () => {
-      // Simulate API call
-      setTimeout(() => {
-        setDashboardData({
-          totalCases: 72456,
-          disposedCases: 52189,
-          pendingCases: 20267,
-          caseTypes: {
-            civil: { pending: 12500, disposed: 32000 },
-            criminal: { pending: 4560, disposed: 8900 },
-            constitutional: { pending: 1230, disposed: 2450 },
-            service: { pending: 980, disposed: 2100 },
-            tax: { pending: 760, disposed: 1800 },
-            arbitration: { pending: 450, disposed: 1200 },
-            labor: { pending: 680, disposed: 1500 },
-            company: { pending: 320, disposed: 950 },
-            election: { pending: 150, disposed: 400 },
-            contempt: { pending: 237, disposed: 889 }
-          },
-          // Update your mock data in the useEffect hook
-
-  // ... existing data ...
-  lastMonth: {
-    instituted: 2456,
-    institutedChange: +5.2,
-    disposed: 2189,
-    disposedChange: -3.8,
-    weeklyInstituted: [580, 620, 650, 606],
-    weeklyDisposed: [550, 540, 560, 539]
-  },
-  lastYear: {
-    instituted: 28945,
-    institutedChange: +7.5,
-    disposed: 26543,
-    disposedChange: +9.2,
-    quarterlyInstituted: [6850, 7200, 7450, 7445],
-    quarterlyDisposed: [6250, 6500, 6850, 6943]
-  },
-
-          timePeriods: {
-            '1year': {
-              totalCases: 24567,
-              disposedCases: 18923,
-              pendingCases: 5644,
-              monthlyData: [1200, 1900, 1500, 2100, 1800, 2000, 2200, 2100, 1950, 2050, 1900, 2150]
-            },
-            '2year': {
-              totalCases: 45678,
-              disposedCases: 34567,
-              pendingCases: 11111,
-              monthlyData: [1100, 1800, 1450, 2000, 1750, 1950, 2150, 2050, 1900, 2000, 1850, 2100]
-            },
-            '5year': {
-              totalCases: 112345,
-              disposedCases: 92100,
-              pendingCases: 20245,
-              monthlyData: [1000, 1700, 1400, 1900, 1700, 1850, 2050, 2000, 1800, 1950, 1800, 2000]
-            }
-          },
-          disposalRates: {
-            civil: 72,
-            criminal: 66,
-            constitutional: 67,
-            service: 68,
-            tax: 70,
-            arbitration: 73,
-            labor: 69,
-            company: 75,
-            election: 73,
-            contempt: 79
-          },
-          
-        });
-        setLoading(false);
-      }, 1000);
-    };
-
-    fetchData();
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
-    );
-  }
+  const data = CASE_STATISTICS;
+  const period = data.timePeriods[activePeriod];
+  const periodLabel = PERIODS.find((p) => p.id === activePeriod).label;
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
-      {/* Header */}
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">Supreme Court of India Dashboard</h1>
-        <p className="text-gray-600">Comprehensive case statistics and analytics</p>
-      </header>
+    <>
+      <PageHeader
+        eyebrow="Case Analysis"
+        title="Court case dashboard"
+        icon={BarChart3}
+        description="Case statistics and disposal analytics, modelled on the Supreme Court of India's public dashboard."
+      >
+        <p className="m-0 flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm text-gray-600 shadow-sm">
+          <Info className="h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
+          Illustrative sample data
+        </p>
+      </PageHeader>
 
-      {/* Main Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <StatCard 
-          title="Total Cases" 
-          value={dashboardData.totalCases} 
-          change={+12.5} 
-          icon={<CalendarIcon className="h-6 w-6 text-blue-500" />}
-        />
-        <StatCard 
-          title="Disposed Cases" 
-          value={dashboardData.disposedCases} 
-          change={+15.2} 
-          icon={<ChartBarIcon className="h-6 w-6 text-green-500" />}
-        />
-        <StatCard 
-          title="Pending Cases" 
-          value={dashboardData.pendingCases} 
-          change={-8.3} 
-          icon={<ChartBarIcon className="h-6 w-6 text-orange-500" />}
-        />
-      </div>
+      <section className="px-5 py-10 md:px-[60px] md:py-14">
+        <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-8">
+          <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <StatCard title="Total cases" value={data.totalCases} change={12.5} icon={<CalendarIcon className="h-6 w-6 text-blue-500" />} />
+            <StatCard title="Disposed cases" value={data.disposedCases} change={15.2} icon={<ChartBarIcon className="h-6 w-6 text-green-500" />} />
+            <StatCard title="Pending cases" value={data.pendingCases} change={-8.3} icon={<ChartBarIcon className="h-6 w-6 text-orange-500" />} />
+          </Stagger>
 
-      {/* Time Period Selector */}
-      <div className="flex space-x-2 mb-6">
-        {['1year', '2year', '5year'].map((period) => (
-          <button
-            key={period}
-            onClick={() => setActivePeriod(period)}
-            className={`px-4 py-2 rounded-md ${activePeriod === period 
-              ? 'bg-blue-600 text-white' 
-              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
-          >
-            {period.replace('year', ' Year')}
-          </button>
-        ))}
-      </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Time period">
+            {PERIODS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setActivePeriod(p.id)}
+                aria-pressed={activePeriod === p.id}
+                className={`rounded-xl px-4 py-2 font-medium transition-colors ${
+                  activePeriod === p.id ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
 
-      {/* Time Period Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        {/* Disposal Chart */}
-        <div className="bg-white p-6 rounded-lg shadow-md col-span-1 lg:col-span-2">
-          <h2 className="text-xl font-semibold mb-4 text-gray-800">
-            Case Disposal Trend ({activePeriod.replace('year', ' Year')})
-          </h2>
-          <BarChart data={dashboardData.timePeriods[activePeriod]} />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <Reveal className={`${PANEL_CLASS} lg:col-span-2`}>
+              <h2 className="m-0 mb-4 text-xl font-semibold text-gray-800">Case disposal trend ({periodLabel})</h2>
+              <BarChart data={period} />
+            </Reveal>
+            <Reveal delay={0.1} className={PANEL_CLASS}>
+              <h2 className="m-0 mb-4 text-xl font-semibold text-gray-800">Case type distribution</h2>
+              <PieChart data={data.caseTypes} />
+            </Reveal>
+          </div>
+
+          <Reveal className={PANEL_CLASS}>
+            <h2 className="m-0 mb-6 text-xl font-semibold text-gray-800">Detailed case type statistics</h2>
+            <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {Object.entries(data.caseTypes).map(([type, typeData]) => (
+                <CaseTypeCard key={type} type={type} data={typeData} disposalRate={data.disposalRates[type]} />
+              ))}
+            </Stagger>
+          </Reveal>
+
+          <Reveal className={PANEL_CLASS}>
+            <h2 className="m-0 mb-6 text-xl font-semibold text-gray-800">Recent case statistics</h2>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="rounded-xl border border-gray-200 p-4">
+                <h3 className="m-0 mb-4 flex items-center font-medium text-gray-800">
+                  <CalendarIcon className="mr-2 h-5 w-5 text-blue-500" />
+                  Last month case flow
+                </h3>
+                <div className="mb-4 grid grid-cols-2 gap-4">
+                  <StatBox title="Instituted" value={data.lastMonth.instituted} change={data.lastMonth.institutedChange} bgColor="bg-blue-50" textColor="text-blue-600" />
+                  <StatBox title="Disposed" value={data.lastMonth.disposed} change={data.lastMonth.disposedChange} bgColor="bg-green-50" textColor="text-green-600" />
+                </div>
+                <div className="h-64">
+                  <TrendChart
+                    labels={['Week 1', 'Week 2', 'Week 3', 'Week 4']}
+                    institutedData={data.lastMonth.weeklyInstituted}
+                    disposedData={data.lastMonth.weeklyDisposed}
+                    colors={['37, 99, 235', '16, 185, 129']}
+                  />
+                </div>
+              </div>
+              <div className="rounded-xl border border-gray-200 p-4">
+                <h3 className="m-0 mb-4 flex items-center font-medium text-gray-800">
+                  <CalendarIcon className="mr-2 h-5 w-5 text-violet-600" />
+                  Last year case flow
+                </h3>
+                <div className="mb-4 grid grid-cols-2 gap-4">
+                  <StatBox title="Instituted" value={data.lastYear.instituted} change={data.lastYear.institutedChange} bgColor="bg-violet-50" textColor="text-violet-700" />
+                  <StatBox title="Disposed" value={data.lastYear.disposed} change={data.lastYear.disposedChange} bgColor="bg-blue-50" textColor="text-blue-700" />
+                </div>
+                <div className="h-64">
+                  <TrendChart
+                    labels={['Q1', 'Q2', 'Q3', 'Q4']}
+                    institutedData={data.lastYear.quarterlyInstituted}
+                    disposedData={data.lastYear.quarterlyDisposed}
+                    colors={['109, 40, 217', '59, 130, 246']}
+                  />
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          <DisposalAnalysisPanel data={data} />
         </div>
+      </section>
+    </>
+  );
+}
 
-        {/* Case Type Distribution */}
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <h2 className="text-xl font-semibold mb-4 text-gray-800">Case Type Distribution</h2>
-          <PieChart data={dashboardData.caseTypes} />
-        </div>
-      </div>
+/** Arrow + percentage, coloured and pointed by the sign of the change. */
+const Change = ({ value, suffix = '' }) => {
+  const up = value >= 0;
+  const Arrow = up ? ArrowUpIcon : ArrowDownIcon;
+  return (
+    <span className={`flex items-center gap-1 ${up ? 'text-green-600' : 'text-red-600'}`}>
+      <Arrow className="h-4 w-4" aria-hidden="true" />
+      <span>
+        {Math.abs(value)}%{suffix}
+      </span>
+    </span>
+  );
+};
 
-      {/* Case Type Statistics */}
-      <div className="bg-white p-6 rounded-lg shadow-md mb-8">
-        <h2 className="text-xl font-semibold mb-6 text-gray-800">Detailed Case Type Statistics</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-          {Object.entries(dashboardData.caseTypes).map(([type, data]) => (
-            <CaseTypeCard 
-              key={type} 
-              type={type} 
-              data={data} 
-              disposalRate={dashboardData.disposalRates[type]} 
-            />
-          ))}
-        </div>
-      </div>
-
-      // Add this section just before the Disposal Analysis Panel in your Dashboard component
-<div className="bg-white p-6 rounded-lg shadow-md mb-8">
-  <h2 className="text-xl font-semibold mb-6 text-gray-800">Recent Case Statistics</h2>
-  
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-    {/* Last Month Statistics */}
-    <div className="border border-gray-200 rounded-lg p-4">
-      <h3 className="font-medium text-gray-800 mb-4 flex items-center">
-        <CalendarIcon className="h-5 w-5 mr-2 text-blue-500" />
-        Last Month Case Flow
-      </h3>
-      
-      <div className="grid grid-cols-2 gap-4 mb-4">
-        <StatBox 
-          title="Instituted" 
-          value={dashboardData.lastMonth.instituted} 
-          change={dashboardData.lastMonth.institutedChange}
-          icon={<ArrowUpIcon className="h-4 w-4" />}
-          bgColor="bg-blue-50"
-          textColor="text-blue-600"
-        />
-        <StatBox 
-          title="Disposed" 
-          value={dashboardData.lastMonth.disposed} 
-          change={dashboardData.lastMonth.disposedChange}
-          icon={<ArrowDownIcon className="h-4 w-4" />}
-          bgColor="bg-green-50"
-          textColor="text-green-600"
-        />
-      </div>
-      
-      <div className="h-64">
-        <MonthlyTrendChart 
-          labels={['Week 1', 'Week 2', 'Week 3', 'Week 4']}
-          institutedData={dashboardData.lastMonth.weeklyInstituted}
-          disposedData={dashboardData.lastMonth.weeklyDisposed}
-        />
-      </div>
-    </div>
-    
-    {/* Last Year Statistics */}
-    <div className="border border-gray-200 rounded-lg p-4">
-      <h3 className="font-medium text-gray-800 mb-4 flex items-center">
-        <CalendarIcon className="h-5 w-5 mr-2 text-purple-500" />
-        Last Year Case Flow
-      </h3>
-      
-      <div className="grid grid-cols-2 gap-4 mb-4">
-        <StatBox 
-          title="Instituted" 
-          value={dashboardData.lastYear.instituted} 
-          change={dashboardData.lastYear.institutedChange}
-          icon={<ArrowUpIcon className="h-4 w-4" />}
-          bgColor="bg-purple-50"
-          textColor="text-purple-600"
-        />
-        <StatBox 
-          title="Disposed" 
-          value={dashboardData.lastYear.disposed} 
-          change={dashboardData.lastYear.disposedChange}
-          icon={<ArrowDownIcon className="h-4 w-4" />}
-          bgColor="bg-indigo-50"
-          textColor="text-indigo-600"
-        />
-      </div>
-      
-      <div className="h-64">
-        <YearlyTrendChart 
-          labels={['Q1', 'Q2', 'Q3', 'Q4']}
-          institutedData={dashboardData.lastYear.quarterlyInstituted}
-          disposedData={dashboardData.lastYear.quarterlyDisposed}
-        />
-      </div>
+const StatBox = ({ title, value, change, bgColor, textColor }) => (
+  <div className={`${bgColor} rounded-xl p-3`}>
+    <p className="m-0 text-sm font-medium text-gray-500">{title}</p>
+    <div className="mt-1 flex items-end justify-between">
+      <p className={`m-0 text-2xl font-bold tabular-nums ${textColor}`}>{value.toLocaleString()}</p>
+      <span className="text-xs">
+        <Change value={change} />
+      </span>
     </div>
   </div>
-</div>
+);
 
-      {/* Disposal Analysis Panel */}
-      <DisposalAnalysisPanel data={dashboardData} />
-    </div>
-  );
-};
-
-// StatBox Component for compact statistics
-const StatBox = ({ title, value, change, icon, bgColor, textColor }) => {
-  return (
-    <div className={`${bgColor} p-3 rounded-lg`}>
-      <p className="text-sm font-medium text-gray-500">{title}</p>
-      <div className="flex items-end justify-between mt-1">
-        <p className={`text-2xl font-bold ${textColor}`}>{value.toLocaleString()}</p>
-        <div className={`flex items-center text-xs ${change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-          {icon}
-          <span>{Math.abs(change)}%</span>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// Monthly Trend Chart Component
-const MonthlyTrendChart = ({ labels, institutedData, disposedData }) => {
-  const data = {
+const TrendChart = ({ labels, institutedData, disposedData, colors }) => {
+  const [a, b] = colors;
+  const chartData = {
     labels,
     datasets: [
-      {
-        label: 'Instituted',
-        data: institutedData,
-        backgroundColor: 'rgba(59, 130, 246, 0.7)',
-        borderColor: 'rgba(59, 130, 246, 1)',
-        borderWidth: 1,
-      },
-      {
-        label: 'Disposed',
-        data: disposedData,
-        backgroundColor: 'rgba(16, 185, 129, 0.7)',
-        borderColor: 'rgba(16, 185, 129, 1)',
-        borderWidth: 1,
-      },
+      { label: 'Instituted', data: institutedData, backgroundColor: `rgba(${a}, 0.75)`, borderRadius: 6 },
+      { label: 'Disposed', data: disposedData, backgroundColor: `rgba(${b}, 0.75)`, borderRadius: 6 },
     ],
   };
-
   const options = {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        position: 'top',
-      },
-    },
-    scales: {
-      y: {
-        beginAtZero: true,
-      },
-    },
+    plugins: { legend: { position: 'top' } },
+    scales: { y: { beginAtZero: true } },
   };
-
-  return <Bar data={data} options={options} />;
+  return <Bar data={chartData} options={options} />;
 };
 
-// Yearly Trend Chart Component
-const YearlyTrendChart = ({ labels, institutedData, disposedData }) => {
-  const data = {
-    labels,
-    datasets: [
-      {
-        label: 'Instituted',
-        data: institutedData,
-        backgroundColor: 'rgba(124, 58, 237, 0.7)',
-        borderColor: 'rgba(124, 58, 237, 1)',
-        borderWidth: 1,
-      },
-      {
-        label: 'Disposed',
-        data: disposedData,
-        backgroundColor: 'rgba(99, 102, 241, 0.7)',
-        borderColor: 'rgba(99, 102, 241, 1)',
-        borderWidth: 1,
-      },
-    ],
-  };
-
-  const options = {
-    responsive: true,
-    maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        position: 'top',
-      },
-    },
-    scales: {
-      y: {
-        beginAtZero: true,
-      },
-    },
-  };
-
-  return <Bar data={data} options={options} />;
-};
-
-// Component for Stat Cards
-const StatCard = ({ title, value, change, icon }) => {
-  return (
-    <div className="stat-card bg-white p-6 rounded-lg shadow-md transition-all duration-300 hover:shadow-lg">
-      <div className="flex justify-between items-start">
-        <div>
-          <p className="text-sm font-medium text-gray-500">{title}</p>
-          <p className="text-3xl font-bold mt-2 text-gray-800">
-            {value.toLocaleString()}
-          </p>
-        </div>
-        <div className="p-2 bg-blue-50 rounded-md">{icon}</div>
+const StatCard = ({ title, value, change, icon }) => (
+  <StaggerItem className="rounded-2xl bg-white p-6 shadow-[0_4px_12px_rgba(0,0,0,0.08)] ring-1 ring-gray-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_24px_rgba(30,64,175,0.12)]">
+    <div className="flex items-start justify-between">
+      <div>
+        <p className="m-0 text-sm font-medium text-gray-500">{title}</p>
+        <p className="m-0 mt-2 text-3xl font-bold text-gray-800 tabular-nums">
+          <CountUp end={value} separator="," duration={1.6} enableScrollSpy scrollSpyOnce />
+        </p>
       </div>
-      <div className={`flex items-center mt-4 text-sm ${change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-        {change >= 0 ? (
-          <ArrowUpIcon className="h-4 w-4 mr-1" />
-        ) : (
-          <ArrowDownIcon className="h-4 w-4 mr-1" />
-        )}
-        <span>{Math.abs(change)}% from last period</span>
-      </div>
+      <div className="rounded-xl bg-blue-50 p-2">{icon}</div>
     </div>
-  );
-};
+    <div className="mt-4 flex items-center text-sm">
+      <Change value={change} suffix=" from last period" />
+    </div>
+  </StaggerItem>
+);
 
 // Component for Bar Chart
 const BarChart = ({ data }) => {
@@ -390,9 +201,8 @@ const BarChart = ({ data }) => {
       {
         label: 'Cases Disposed',
         data: data.monthlyData,
-        backgroundColor: 'rgba(59, 130, 246, 0.7)',
-        borderColor: 'rgba(59, 130, 246, 1)',
-        borderWidth: 1,
+        backgroundColor: 'rgba(37, 99, 235, 0.75)',
+        borderRadius: 6,
       },
     ],
   };
@@ -456,7 +266,7 @@ const PieChart = ({ data }) => {
 // Component for Case Type Cards
 const CaseTypeCard = ({ type, data, disposalRate }) => {
   return (
-    <div className="case-type-card bg-white p-4 rounded-lg border border-gray-200 transition-all duration-300 hover:shadow-md">
+    <StaggerItem className="rounded-xl border border-gray-200 bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
       <h3 className="font-medium text-gray-800 capitalize">{type}</h3>
       <div className="mt-3 space-y-2">
         <div className="flex justify-between">
@@ -472,7 +282,7 @@ const CaseTypeCard = ({ type, data, disposalRate }) => {
           <span className="font-medium">{disposalRate}%</span>
         </div>
       </div>
-    </div>
+    </StaggerItem>
   );
 };
 
@@ -481,8 +291,8 @@ const CaseTypeCard = ({ type, data, disposalRate }) => {
 // Enhanced Disposal Analysis Panel
 const DisposalAnalysisPanel = ({ data }) => {
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md">
-      <h2 className="text-xl font-semibold mb-6 text-gray-800">Disposal Analysis</h2>
+    <Reveal className={PANEL_CLASS}>
+      <h2 className="m-0 mb-6 text-xl font-semibold text-gray-800">Disposal analysis</h2>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         {/* Disposal Efficiency */}
@@ -498,7 +308,7 @@ const DisposalAnalysisPanel = ({ data }) => {
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2.5">
                 <div 
-                  className="bg-blue-600 h-2.5 rounded-full" 
+                  className="h-2.5 rounded-full bg-blue-600 transition-[width] duration-1000" 
                   style={{ width: `${(data.disposedCases / data.totalCases) * 100}%` }}
                 ></div>
               </div>
@@ -612,6 +422,6 @@ const DisposalAnalysisPanel = ({ data }) => {
           </table>
         </div>
       </div>
-    </div>
+    </Reveal>
   );
 };

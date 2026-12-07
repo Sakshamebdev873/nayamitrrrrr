@@ -1,110 +1,61 @@
-import React from "react";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "../../components/ui/cards";
-import { BarChart4 } from "lucide-react";
-import {
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  Legend,
-} from "recharts";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { Reveal, Stagger, StaggerItem } from '@/components/ui/Reveal';
 
-const pieData = [
-  { name: "Phishing", value: 5255 },
-  { name: "Identity Theft", value: 3462 },
-  { name: "Online Harssment", value: 4410 },
-  { name: "Ransomware", value: 1748 },
-  { name: "Credit Card Fraud", value: 2233 },
-];
-const COLORS = ["#8884d8", "#82ca9d", "#ffc658", "#ff8042", "#ff6666"];
-
-const lineData = [
-  { year: 2019, incidents: 21000 },
-  { year: 2020, incidents: 30000 },
-  { year: 2021, incidents: 43000 },
-  { year: 2022, incidents: 58000 },
-  { year: 2023, incidents: 72000 },
+// Notes now describe the same categories the chart shows (they previously didn't match).
+const CATEGORIES = [
+  { name: 'Phishing', value: 5255, color: '#2563eb', note: 'Leading threat, growing about 20% a year.' },
+  { name: 'Online Harassment', value: 4410, color: '#7c3aed', note: 'Social-media abuse and cyberbullying keep rising.' },
+  { name: 'Identity Theft', value: 3462, color: '#60a5fa', note: 'Rising with data leaks, about 15% a year.' },
+  { name: 'Credit Card Fraud', value: 2233, color: '#1e40af', note: 'Card-not-present and UPI frauds are surging.' },
+  { name: 'Ransomware', value: 1748, color: '#a78bfa', note: 'Fewer cases but the most costly per incident.' },
 ];
 
-function YearlyIncidentsChart() {
-  return (
-    <div className="p-4 bg-[linear-gradient(342deg,_#3b376a_1.28%,_#008fba_68.28%,_#ff95d5_100%)]
-rounded-lg shadow-lg animate-fadeIn">
-      <h3 className="text-xl font-bold ml-3 mb-5 text-white">Year-wise Cybercrime Incidents</h3>
-      <ResponsiveContainer width="100%" height={350}>
-        <LineChart data={lineData}>
-          <XAxis dataKey="year" stroke="#fff" />
-          <YAxis stroke="#fff" />
-          <Tooltip contentStyle={{ backgroundColor: '#333', borderRadius: '8px' }} />
-          <Legend wrapperStyle={{ color: '#fff' }} />
-          <Line type="monotone" dataKey="incidents" stroke="#fff" strokeWidth={3} dot={{ r: 6 }} activeDot={{ r: 8 }} />
-        </LineChart>
-      </ResponsiveContainer>
-      <p className="mt-3 text-white text-sm">
-        Incidents expected to surpass <strong>100,000 by 2025</strong> due to digital growth.
-      </p>
-    </div>
-  );
-}
+const total = CATEGORIES.reduce((sum, c) => sum + c.value, 0);
 
-function CategoryDistributionChart() {
+export function CyberCrimeStats() {
   return (
-    <>
-    <h3 className="text-xl font-semibold mb-4">Category-wise Distribution</h3>
-    <div className="p-4 bg-white rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 flex">
-
-      <ResponsiveContainer width="100%" height={350}>
-        <PieChart>
-          <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={130}>
-            {pieData.map((entry, idx) => (
-              <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
-            ))}
-          </Pie>
-          <Tooltip />
-        </PieChart>
-      </ResponsiveContainer>
-      <ul className="text-md font-light text-gray-700 mt-4 space-y-2">
-        <li><strong>Phishing:</strong> Leading threat, growing 20% annually.</li>
-        <li><strong>Identity Theft:</strong> Rising with data leaks, 15% annual increase.</li>
-        <li><strong>Online Scams:</strong> Social media frauds drive 18% yearly rise.</li>
-        <li><strong>Credit Card Scams:</strong> Surging with IoT device usage.</li>
-        <li><strong>Cyber Bullying:</strong> Growing among teens, 10% annual increase.</li>
-      </ul>
-    </div>
-    </>
-  );
-}
-
-export function CyberAnalyticsPage() {
-  return (
-    // bg-gradient-to-br from-blue-100 via-voilet-100/30 to-blue-200
-    <div className="flex gap-8 justify-center items-center  m-10 min-w-[90vw] p-6 bg-gray-50 min-h-screen">
-      <Card className="col-span-2 p-6 rounded-xl shadow-2xl transition-shadow duration-500">
-        <CardHeader>
-          <CardTitle className="text-3xl font-extrabold text-gradient ">
-            <BarChart4 className="w-8 h-8 text-transparent bg-clip-text " />
-            Cybercrime Analytics
-          </CardTitle>
-          <CardDescription className="text-lg text-gray-500 mt-1">
-            Year-wise crime trends and category breakdowns in India.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-10">
-          {/* <YearlyIncidentsChart /> */}
-          <CategoryDistributionChart />
-        </CardContent>
-      </Card>
+    <div className="grid grid-cols-1 items-center gap-8 rounded-2xl bg-white p-6 shadow-[0_4px_12px_rgba(0,0,0,0.08)] md:p-8 lg:grid-cols-2">
+      <Reveal className="h-[320px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={CATEGORIES}
+              dataKey="value"
+              nameKey="name"
+              cx="50%"
+              cy="50%"
+              innerRadius="52%"
+              outerRadius="88%"
+              paddingAngle={2}
+              animationDuration={1100}
+            >
+              {CATEGORIES.map((c) => (
+                <Cell key={c.name} fill={c.color} stroke="#fff" strokeWidth={2} />
+              ))}
+            </Pie>
+            <Tooltip
+              formatter={(value) => [`${value.toLocaleString()} cases`, '']}
+              contentStyle={{ borderRadius: 10, border: '1px solid #e5e7eb', fontFamily: 'Montserrat' }}
+            />
+          </PieChart>
+        </ResponsiveContainer>
+      </Reveal>
+      <Stagger as="ul" className="m-0 flex list-none flex-col gap-3 p-0">
+        {CATEGORIES.map((c) => (
+          <StaggerItem as="li" key={c.name} className="flex items-start gap-3">
+            <span className="mt-1.5 h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: c.color }} aria-hidden="true" />
+            <div className="flex flex-1 flex-col">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="font-semibold text-gray-800">{c.name}</span>
+                <span className="text-sm font-medium text-gray-500 tabular-nums">
+                  {Math.round((c.value / total) * 100)}%
+                </span>
+              </span>
+              <span className="text-sm text-gray-600">{c.note}</span>
+            </div>
+          </StaggerItem>
+        ))}
+      </Stagger>
     </div>
   );
 }
