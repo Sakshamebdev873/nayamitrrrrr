@@ -5,9 +5,10 @@ export const INPUT_CLASS =
 
 /**
  * Label + control + error message, wired together for accessibility.
- * `as` may be 'input' | 'textarea' | 'select'.
+ * `as` may be 'input' | 'textarea' | 'select'. `trailing` is shown inside the
+ * control's right edge (e.g. a show-password button).
  */
-export function Field({ label, as = 'input', error, hint, required, className = '', children, id, ...props }) {
+export function Field({ label, as = 'input', error, hint, required, className = '', children, id, trailing, ...props }) {
   const autoId = useId();
   const fieldId = id ?? autoId;
   const Control = as;
@@ -23,16 +24,19 @@ export function Field({ label, as = 'input', error, hint, required, className = 
           </span>
         )}
       </label>
-      <Control
-        id={fieldId}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={`${INPUT_CLASS} ${as === 'textarea' ? 'min-h-[110px] resize-y' : ''}`}
-        {...props}
-      >
-        {children}
-      </Control>
+      <div className="relative">
+        <Control
+          id={fieldId}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={`${INPUT_CLASS} ${as === 'textarea' ? 'min-h-[110px] resize-y' : ''} ${trailing ? 'pr-11' : ''}`}
+          {...props}
+        >
+          {children}
+        </Control>
+        {trailing && <div className="absolute inset-y-0 right-0 flex items-center pr-1.5">{trailing}</div>}
+      </div>
       {hint && !error && (
         <p id={`${fieldId}-hint`} className="m-0 text-xs text-gray-500">
           {hint}

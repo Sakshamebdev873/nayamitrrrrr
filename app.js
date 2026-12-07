@@ -8,6 +8,7 @@ import apiRoutes from './routes/index.js';
 const app = express();
 
 app.disable('x-powered-by');
+app.set('trust proxy', config.trustProxy);
 app.use(morgan(config.isDevelopment ? 'dev' : 'combined'));
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser(config.cookieSecret));

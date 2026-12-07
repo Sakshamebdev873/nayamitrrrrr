@@ -117,7 +117,7 @@ export default function ChatPage() {
 
   const handleLogout = async () => {
     try {
-      await apiClient.get('/logout');
+      await apiClient.post('/logout');
       toast.success('Logged out');
       navigate(ROUTES.home);
     } catch {

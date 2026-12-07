@@ -10,7 +10,7 @@ export const notFound = (req, res) => {
 /** Maps known error types to a status code and a message that is safe to show. */
 function describe(error) {
   if (error instanceof mongoose.Error.ValidationError) {
-    return { status: 400, message: Object.values(error.errors).map((e) => e.message).join(', ') };
+    return { status: 400, message: Object.values(error.errors).map((e) => e.message).join(' ') };
   }
   if (error instanceof mongoose.Error.CastError) {
     return { status: 400, message: `Invalid value for ${error.path}` };

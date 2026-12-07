@@ -6,6 +6,9 @@ const env = process.env;
 // COOKIE_SECRET in production: anyone who knows a secret can forge a login
 // cookie for any user.
 if (!env.JWT_SECRET || !env.COOKIE_SECRET) {
+  if (env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET and COOKIE_SECRET must be set in production.');
+  }
   console.warn('[config] JWT_SECRET / COOKIE_SECRET not set in .env; using insecure development defaults.');
 }
 
@@ -20,6 +23,9 @@ const config = {
   // Cookies are Secure everywhere except an explicit development environment.
   // (Browsers accept Secure cookies on http://localhost anyway.)
   secureCookies: env.NODE_ENV !== 'development',
+  // Behind a reverse proxy (Render, Nginx, ...) set TRUST_PROXY=1 so req.ip is
+  // the visitor's address, not the proxy's; the login rate limit depends on it.
+  trustProxy: env.TRUST_PROXY ? Number(env.TRUST_PROXY) || env.TRUST_PROXY : false,
 };
 
 export default config;
