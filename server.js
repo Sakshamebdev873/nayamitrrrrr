@@ -6,8 +6,9 @@ import cookieParser from 'cookie-parser'
 dotenv.config()
 import authRouter from './routes/authRoutes.js'
 import chatRouter from './routes/chatRoutes.js'
+import dns from 'dns'
 const app = express()
-
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 app.use(morgan('dev'))
 app.use(express.json())
 app.use(cookieParser('secret'))
