@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import { EASE } from '@/constants/motion';
-import logoScalesGold from '@/assets/images/brand/logo-scales-gold.png';
 
 const ACCOUNT_BENEFITS = [
   'Your conversations with the legal assistant are saved',
@@ -17,17 +16,9 @@ export function AuthShell({ title, subtitle, children, footer }) {
   return (
     <div className="flex flex-1 justify-center px-4 py-8 sm:px-6 md:py-12">
       <div className="grid w-full max-w-[1080px] overflow-hidden rounded-3xl bg-white shadow-[0_24px_60px_rgba(30,64,175,0.14)] ring-1 ring-gray-200 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <aside className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-blue-600 p-10 text-white lg:flex xl:p-12">
-          {/* The brand's scales, oversized and faint, behind the quote. */}
-          <img
-            src={logoScalesGold}
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -bottom-10 w-[360px] opacity-[0.12] select-none"
-          />
-
+        <aside className="hidden flex-col justify-between gap-10 bg-blue-600 p-10 text-white lg:flex xl:p-12">
           <motion.figure
-            className="relative m-0"
+            className="m-0"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
@@ -44,7 +35,7 @@ export function AuthShell({ title, subtitle, children, footer }) {
             </figcaption>
           </motion.figure>
 
-          <div className="relative">
+          <div>
             <p className="m-0 mb-3 text-sm font-semibold text-white">With an account</p>
             <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
               {ACCOUNT_BENEFITS.map((benefit) => (
