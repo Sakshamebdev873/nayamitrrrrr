@@ -10,10 +10,10 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const NAV_LINKS = [
   { to: ROUTES.tools, label: 'Tools' },
-  { to: ROUTES.stateLaws, label: 'Law Library' },
-  { to: ROUTES.constitution, label: 'Constitution' },
+  { to: ROUTES.nearbyHelp, label: 'Nearby Help' },
   { to: ROUTES.safetyHub, label: 'Safety Hub' },
-  { to: ROUTES.survey, label: 'Survey' },
+  { to: ROUTES.constitution, label: 'Constitution' },
+  { to: ROUTES.stateLaws, label: 'State Laws' },
 ];
 
 function useClock() {

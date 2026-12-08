@@ -103,8 +103,8 @@ export default function StateLawsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Law Library"
-        title="State-specific laws"
+        eyebrow="State laws"
+        title="Conservation laws by state"
         icon={Library}
         description="Biodiversity and conservation laws, restrictions and efforts for each state and union territory."
       >
