@@ -17,6 +17,8 @@ export const ROUTES = {
   caseAnalytics: '/case-analytics',
   survey: '/survey',
   safetyHub: '/safety-hub',
+  nearbyHelp: '/nearby-help',
+  settleOutOfCourt: '/settle-out-of-court',
   login: '/login',
   signup: '/signup',
   chat: (userId) => `/chat/${userId}`,

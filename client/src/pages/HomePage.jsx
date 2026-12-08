@@ -8,7 +8,9 @@ import {
   ChevronRight,
   FileSearch,
   FileText,
+  Handshake,
   LifeBuoy,
+  MapPin,
   Mic,
   Scale,
   Search,
@@ -45,6 +47,8 @@ const TOOLS = [
   { title: 'Constitution', text: 'Read and explore the Constitution of India', to: ROUTES.constitution, icon: Scale },
   { title: 'E-Document', text: 'Generate documents online', to: ROUTES.legalDrafts, icon: FileText },
   { title: 'Document Analyst', text: 'Upload a PDF and understand it', to: ROUTES.documentSimplifier, icon: FileSearch },
+  { title: 'Settle Out of Court', text: 'Mediation, Lok Adalat and other faster options', to: ROUTES.settleOutOfCourt, icon: Handshake },
+  { title: 'Nearby Help', text: 'Find courts and police stations near you', to: ROUTES.nearbyHelp, icon: MapPin },
   { title: 'Cyber Page', text: 'Latest cyber related laws', to: ROUTES.cyberSafety, icon: ShieldCheck },
   { title: 'Safety Hub', text: 'Helplines for women, children and seniors', to: ROUTES.safetyHub, icon: LifeBuoy },
 ];

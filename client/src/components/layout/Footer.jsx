@@ -4,6 +4,8 @@ import { ROUTES } from '@/constants/routes';
 const LINKS = [
   { to: ROUTES.contact, label: 'Contact' },
   { to: ROUTES.safetyHub, label: 'Helplines' },
+  { to: ROUTES.nearbyHelp, label: 'Nearby Help' },
+  { to: ROUTES.settleOutOfCourt, label: 'Settle Out of Court' },
   { to: ROUTES.survey, label: 'Survey' },
 ];
 

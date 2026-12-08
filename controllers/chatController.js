@@ -2,12 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { generateText } from '../lib/gemini.js';
 import { HttpError } from '../lib/httpError.js';
 import User from '../models/User.js';
-import { buildChatPrompt, buildTitlePrompt } from '../prompts/chat.js';
+import { buildChatPrompt, buildTitlePrompt, cleanTitle, DEFAULT_TITLE } from '../prompts/chat.js';
 import { getChatSessionId, setChatSessionCookie } from '../utils/cookies.js';
 
 // How many recent messages are sent to the model, besides the opening one.
 const HISTORY_WINDOW = 8;
-const DEFAULT_TITLE = 'Untitled Chat';
 
 /** The opening message plus the latest ones: enough context without sending the whole chat. */
 const recentMessages = (messages = []) =>
@@ -43,7 +42,7 @@ export const sendMessage = async (req, res) => {
   // worth failing the message for.
   const [reply, title] = await Promise.all([
     generateText(buildChatPrompt(toTranscript(recentMessages(session?.messages)), prompt)),
-    session ? null : generateText(buildTitlePrompt(prompt)).catch(() => DEFAULT_TITLE),
+    session ? null : generateText(buildTitlePrompt(prompt)).then(cleanTitle, () => DEFAULT_TITLE),
   ]);
 
   const now = new Date();
