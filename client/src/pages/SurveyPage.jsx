@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import apiClient from '@/api/apiClient';
 import { Markdown } from '@/components/ui/Markdown';
 import { INPUT_CLASS } from '@/components/ui/Field';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Reveal, Stagger, StaggerItem } from '@/components/ui/Reveal';
 import { EASE } from '@/constants/motion';
 
@@ -177,34 +178,13 @@ export default function SurveyPage() {
 
   return (
     <div className="flex flex-col">
-      {/* Hero */}
-      <section className="bg-gray-100 px-5 py-12 md:px-[60px] md:py-16">
-        <div className="mx-auto grid w-full max-w-[1320px] grid-cols-1 items-center gap-10 lg:grid-cols-2">
-          <motion.div
-            className="flex flex-col gap-4"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, ease: EASE }}
-          >
-            <span className="text-[13px] font-semibold tracking-[0.14em] text-blue-600 uppercase">Legal awareness survey</span>
-            <h1 className="m-0 text-[32px] font-extrabold leading-tight tracking-[-0.02em] text-gray-800 md:text-[44px]">
-              Understand your legal rights
-            </h1>
-            <p className="m-0 max-w-xl text-base leading-relaxed text-gray-600 md:text-lg">
-              Our AI-powered survey helps you identify potential legal issues and gives personalised guidance on
-              protecting your rights.
-            </p>
-          </motion.div>
-          <motion.img
-            src="https://plus.unsplash.com/premium_vector-1683141046588-e7d469b8d507?q=80&w=1200&auto=format&fit=crop"
-            alt=""
-            className="w-full max-w-lg justify-self-center rounded-2xl"
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
-          />
-        </div>
-      </section>
+      <PageHeader
+        eyebrow="Legal awareness survey"
+        title="Check what you know about your rights"
+        description="Answer five short questions and get a plain-language analysis of where you stand."
+        icon={ClipboardCheck}
+        width="max-w-4xl"
+      />
 
       <section className="px-5 py-12 md:px-[60px] md:py-16">
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-10">
