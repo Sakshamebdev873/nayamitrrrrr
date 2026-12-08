@@ -210,7 +210,7 @@ export default function NearbyHelpPage() {
           <div aria-live="polite" className="flex flex-col gap-6">
             {status === 'searching' && (
               <p role="status" className="m-0 text-center text-sm text-gray-500">
-                Searching the map. This can take up to half a minute…
+                Searching the map. This can take up to a minute when the map service is busy…
               </p>
             )}
 
