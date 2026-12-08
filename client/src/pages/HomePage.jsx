@@ -44,14 +44,14 @@ const STEPS = [
 
 // Case Helper is login-gated and handled separately (see handleOpenCaseHelper).
 const TOOLS = [
-  { title: 'Law Library', text: 'Access legal documents and state laws', to: ROUTES.stateLaws, icon: BookOpen },
-  { title: 'Constitution', text: 'Read and explore the Constitution of India', to: ROUTES.constitution, icon: Scale },
-  { title: 'E-Document', text: 'Generate documents online', to: ROUTES.legalDrafts, icon: FileText },
-  { title: 'Document Analyst', text: 'Upload a PDF and understand it', to: ROUTES.documentSimplifier, icon: FileSearch },
-  { title: 'Settle Out of Court', text: 'Mediation, Lok Adalat and other faster options', to: ROUTES.settleOutOfCourt, icon: Handshake },
-  { title: 'Nearby Help', text: 'Find courts and police stations near you', to: ROUTES.nearbyHelp, icon: MapPin },
-  { title: 'Cyber Page', text: 'Latest cyber related laws', to: ROUTES.cyberSafety, icon: ShieldCheck },
+  { title: 'Legal Drafts', text: 'Draft an FIR or RTI application', to: ROUTES.legalDrafts, icon: FileText },
+  { title: 'Document Analyst', text: 'Upload a legal PDF, get a plain summary', to: ROUTES.documentSimplifier, icon: FileSearch },
+  { title: 'Settle Out of Court', text: 'Lok Adalat, mediation and arbitration', to: ROUTES.settleOutOfCourt, icon: Handshake },
+  { title: 'Nearby Help', text: 'Courts and police stations near you', to: ROUTES.nearbyHelp, icon: MapPin },
+  { title: 'Cyber Safety', text: 'Cyber laws and where to report fraud', to: ROUTES.cyberSafety, icon: ShieldCheck },
   { title: 'Safety Hub', text: 'Helplines for women, children and seniors', to: ROUTES.safetyHub, icon: LifeBuoy },
+  { title: 'Constitution', text: 'Rights, history and amendments', to: ROUTES.constitution, icon: Scale },
+  { title: 'State Laws', text: 'Conservation laws for each state', to: ROUTES.stateLaws, icon: BookOpen },
 ];
 
 const UPDATES = [
@@ -83,28 +83,19 @@ const CASE_STEPS = [
   { label: 'Labour Commissioner hearing' },
 ];
 
-function ToolRow({ to, onClick, title, text, icon: Icon, featured = false }) {
+function ToolRow({ to, title, text, icon: Icon }) {
   return (
-    <StaggerItem>
+    <StaggerItem className="h-full">
       <Link
         to={to}
-        onClick={onClick}
-        className={`group flex items-center gap-[18px] rounded-[14px] border-2 bg-white px-5 py-5 text-gray-800 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(30,64,175,0.12)] md:px-[22px] ${
-          featured
-            ? 'border-blue-500 shadow-[0_4px_12px_rgba(30,64,175,0.1)]'
-            : 'border-transparent hover:border-blue-200'
-        }`}
+        className="group flex h-full items-center gap-4 rounded-[14px] border-2 border-transparent bg-white px-5 py-4 text-gray-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_8px_20px_rgba(30,64,175,0.12)]"
       >
-        <span
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] transition-transform duration-300 group-hover:scale-110 ${
-            featured ? 'bg-blue-600 text-white' : 'bg-blue-100 text-blue-700'
-          }`}
-        >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-blue-100 text-blue-700 transition-transform duration-300 group-hover:scale-110">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
-        <span className="flex flex-1 flex-col gap-0.5">
-          <span className="text-lg font-bold">{title}</span>
-          <span className="text-sm text-gray-600">{text}</span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-base font-bold">{title}</span>
+          <span className="text-sm leading-snug text-gray-600">{text}</span>
         </span>
         <ChevronRight
           className="h-5 w-5 shrink-0 text-blue-500 transition-transform duration-200 group-hover:translate-x-1"
@@ -315,87 +306,93 @@ export default function HomePage() {
 
       {/* Our tools */}
       <section id="tools" className="scroll-mt-24 bg-blue-50 px-5 py-16 md:px-[60px] md:py-[100px]">
-        <div className={`${CONTAINER_CLASS} grid grid-cols-1 items-center gap-y-12 lg:grid-cols-12 lg:gap-x-6`}>
-          <div className="flex flex-col gap-3.5 lg:col-span-6">
-            <Reveal className="flex flex-col gap-3.5">
-              <span className={EYEBROW_CLASS}>Our tools</span>
-              <h2 className={`${HEADING_CLASS} mb-3`}>Pick what you need</h2>
+        <div className={`${CONTAINER_CLASS} flex flex-col gap-10`}>
+          <Reveal className="flex flex-col gap-3.5">
+            <span className={EYEBROW_CLASS}>Our tools</span>
+            <h2 className={HEADING_CLASS}>Pick what you need</h2>
+          </Reveal>
+
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            {/* Featured: Case Helper, shown as a live preview of what it does. */}
+            <Reveal
+              delay={0.15}
+              className="flex flex-col gap-4 rounded-[22px] border-2 border-blue-500 bg-white p-6 shadow-[0_30px_60px_rgba(30,64,175,0.18)] md:p-[30px] lg:sticky lg:top-28 lg:col-span-5"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-3 text-xl font-bold">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-blue-600 text-white">
+                    <Search className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  Case Helper
+                </span>
+                <span className="flex items-center gap-1.5 rounded-full bg-blue-100 px-2.5 py-[5px] text-xs font-semibold text-blue-800">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-600" aria-hidden="true" />
+                  In progress
+                </span>
+              </div>
+              <p className="m-0 text-[15px] leading-relaxed text-gray-600">
+                Step-by-step guidance for your case, saved so you can pick up where you left off.
+              </p>
+              <span className="text-sm font-semibold text-gray-800">Example: unpaid salary claim &middot; Payment of Wages Act</span>
+              <div
+                className="h-2 overflow-hidden rounded-full bg-gray-200"
+                role="progressbar"
+                aria-label="Case progress"
+                aria-valuenow={50}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <motion.div
+                  className="h-2 rounded-full bg-blue-500"
+                  initial={{ width: 0 }}
+                  whileInView={{ width: '50%' }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1.2, delay: 0.3, ease: EASE }}
+                />
+              </div>
+              <Stagger as="ul" className="m-0 flex list-none flex-col gap-3 p-0 text-[15px]">
+                {CASE_STEPS.map((step) => (
+                  <StaggerItem
+                    as="li"
+                    key={step.label}
+                    className={`flex items-center gap-3 ${step.current ? 'font-semibold' : ''} ${
+                      !step.done && !step.current ? 'text-gray-500' : ''
+                    }`}
+                  >
+                    {step.done ? (
+                      <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-green-600 text-white">
+                        <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                      </span>
+                    ) : (
+                      <span
+                        className={`h-[22px] w-[22px] shrink-0 rounded-full border-2 ${
+                          step.current ? 'border-blue-600' : 'border-gray-300'
+                        }`}
+                      />
+                    )}
+                    {step.label}
+                  </StaggerItem>
+                ))}
+              </Stagger>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Link
+                  to={ROUTES.login}
+                  onClick={handleOpenCaseHelper}
+                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-blue-600 px-5 py-3 font-medium text-white transition-all duration-200 hover:-translate-y-px hover:bg-blue-500 hover:shadow-md"
+                >
+                  Start your case
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <span className="text-sm text-gray-500">Free account needed</span>
+              </div>
             </Reveal>
-            <Stagger className="flex flex-col gap-3.5">
-              <ToolRow
-                to="/login"
-                onClick={handleOpenCaseHelper}
-                title="Case Helper"
-                text="Help you throughout the journey"
-                icon={Search}
-                featured
-              />
+
+            <Stagger className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:col-span-7">
               {TOOLS.map((tool) => (
                 <ToolRow key={tool.title} {...tool} />
               ))}
             </Stagger>
           </div>
-
-          <Reveal
-            delay={0.15}
-            className="flex flex-col gap-4 rounded-[22px] bg-white p-6 shadow-[0_30px_60px_rgba(30,64,175,0.18)] md:p-[30px] lg:col-span-5 lg:col-start-8"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xl font-bold">Case Helper</span>
-              <span className="flex items-center gap-1.5 rounded-full bg-blue-100 px-2.5 py-[5px] text-xs font-semibold text-blue-800">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-600" aria-hidden="true" />
-                In progress
-              </span>
-            </div>
-            <span className="text-[15px] text-gray-600">Unpaid salary claim &middot; Payment of Wages Act</span>
-            <div
-              className="h-2 overflow-hidden rounded-full bg-gray-200"
-              role="progressbar"
-              aria-label="Case progress"
-              aria-valuenow={50}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <motion.div
-                className="h-2 rounded-full bg-blue-500"
-                initial={{ width: 0 }}
-                whileInView={{ width: '50%' }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.2, delay: 0.3, ease: EASE }}
-              />
-            </div>
-            <Stagger as="ul" className="m-0 flex list-none flex-col gap-3 p-0 text-[15px]">
-              {CASE_STEPS.map((step) => (
-                <StaggerItem
-                  as="li"
-                  key={step.label}
-                  className={`flex items-center gap-3 ${step.current ? 'font-semibold' : ''} ${
-                    !step.done && !step.current ? 'text-gray-500' : ''
-                  }`}
-                >
-                  {step.done ? (
-                    <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-green-600 text-white">
-                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
-                    </span>
-                  ) : (
-                    <span
-                      className={`h-[22px] w-[22px] shrink-0 rounded-full border-2 ${
-                        step.current ? 'border-blue-600' : 'border-gray-300'
-                      }`}
-                    />
-                  )}
-                  {step.label}
-                </StaggerItem>
-              ))}
-            </Stagger>
-            <Link
-              to="/login"
-              onClick={handleOpenCaseHelper}
-              className="self-start rounded-[10px] bg-blue-500 px-5 py-3 font-medium text-white transition-all duration-200 hover:-translate-y-px hover:bg-blue-600 hover:shadow-md"
-            >
-              Generate notice
-            </Link>
-          </Reveal>
         </div>
       </section>
 
