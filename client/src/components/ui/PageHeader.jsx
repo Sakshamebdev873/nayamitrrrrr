@@ -17,14 +17,12 @@ export function PageHeader({ eyebrow, title, description, children, icon: Icon }
       >
         <div className="flex max-w-3xl flex-col gap-3">
           {eyebrow && (
-            <span className={EYEBROW_CLASS}>{eyebrow}</span>
+            <span className={`${EYEBROW_CLASS} flex items-center gap-2`}>
+              {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
+              {eyebrow}
+            </span>
           )}
-          <h1 className="m-0 flex items-center gap-3 text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-gray-800 md:text-[42px]">
-            {Icon && (
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white md:h-12 md:w-12">
-                <Icon className="h-6 w-6" aria-hidden="true" />
-              </span>
-            )}
+          <h1 className="m-0 text-[30px] font-extrabold leading-tight tracking-[-0.02em] text-balance text-gray-800 md:text-[42px]">
             {title}
           </h1>
           {description && <p className="m-0 text-base leading-relaxed text-gray-600 md:text-lg">{description}</p>}
