@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import courtHierarchyImage from '@/assets/images/illustrations/court-hierarchy.png';
+import { Scale } from 'lucide-react';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { EASE } from '@/constants/motion';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from 'chart.js';
 import { Line } from 'react-chartjs-2';
@@ -483,33 +484,12 @@ export default function ConstitutionPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Hero: the overlay used to be fully opaque, hiding the image entirely. */}
-      <div className="relative h-80 overflow-hidden md:h-96">
-        <motion.img
-          src={courtHierarchyImage}
-          alt=""
-          className="h-full w-full object-cover"
-          initial={{ scale: 1.08 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 1.6, ease: EASE }}
-        />
-        <div className="absolute inset-0 flex items-center justify-center bg-linear-to-r from-blue-900/85 via-blue-700/75 to-blue-500/60">
-          <motion.div
-            className="px-5 text-center"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15, ease: EASE }}
-          >
-            <span className="text-[13px] font-semibold tracking-[0.14em] text-blue-100 uppercase">Know your roots</span>
-            <h1 className="m-0 mt-3 text-4xl font-extrabold tracking-[-0.02em] text-white md:text-6xl">
-              The Constitution of India
-            </h1>
-            <p className="m-0 mx-auto mt-4 max-w-3xl text-lg text-blue-50 md:text-xl">
-              Journey of the world&apos;s longest written constitution
-            </p>
-          </motion.div>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Know your roots"
+        title="The Constitution of India"
+        icon={Scale}
+        description="How the world's longest written constitution was made, who shaped it, and how it has changed."
+      />
 
       <div className="mx-auto w-full max-w-[1320px] px-5 py-8 md:px-[60px]">
         <div
