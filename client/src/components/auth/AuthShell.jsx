@@ -14,7 +14,7 @@ const ACCOUNT_BENEFITS = [
  */
 export function AuthShell({ title, subtitle, children, footer }) {
   return (
-    <div className="flex flex-1 justify-center px-4 py-8 sm:px-6 md:py-12">
+    <div className="flex flex-1 items-start justify-center px-4 py-8 sm:px-6 md:py-12 lg:items-center">
       <div className="grid w-full max-w-[1080px] overflow-hidden rounded-3xl bg-white shadow-[0_24px_60px_rgba(30,64,175,0.14)] ring-1 ring-gray-200 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <aside className="hidden flex-col justify-between gap-10 bg-blue-600 p-10 text-white lg:flex xl:p-12">
           <motion.figure
