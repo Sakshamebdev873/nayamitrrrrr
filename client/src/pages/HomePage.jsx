@@ -28,10 +28,11 @@ const CONTAINER_CLASS = 'mx-auto w-full max-w-[1320px]';
 
 const TOPICS = ['Unpaid salary', 'Online fraud', 'Property dispute', 'Tenant rights', 'Domestic violence'];
 
+// Only claims the product can back up: no invented usage numbers.
 const STATS = [
-  { end: 15000, suffix: '+', label: 'Citizens Helped Daily' },
-  { end: 15, suffix: '+', label: 'Regional Languages' },
-  { text: '24/7', label: 'Support Available' },
+  { end: 9, label: 'Free legal tools' },
+  { text: '₹0', label: 'Cost at every step' },
+  { text: '24/7', label: 'AI assistant, day or night' },
 ];
 
 const STEPS = [
