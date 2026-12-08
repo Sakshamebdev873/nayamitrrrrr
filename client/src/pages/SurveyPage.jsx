@@ -263,9 +263,21 @@ export default function SurveyPage() {
               <StaggerItem key={block.title} className="rounded-2xl bg-gray-100 p-6">
                 <h3 className="m-0 mb-3 text-xl font-semibold text-gray-800">{block.title}</h3>
                 <ul className="m-0 list-disc space-y-1.5 pl-5 text-gray-800">
-                  {block.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
+                  {block.items.map((item) => {
+                    // Keep phone numbers like 7827-170-170 on one line.
+                    const [name, number] = item.split(/: (?=[\d-]+$)/);
+                    return (
+                      <li key={item}>
+                        {number ? (
+                          <>
+                            {name}: <span className="whitespace-nowrap tabular-nums">{number}</span>
+                          </>
+                        ) : (
+                          item
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </StaggerItem>
             ))}
