@@ -513,16 +513,16 @@ export default function HomePage() {
           </Stagger>
           <Reveal className="flex flex-col items-start gap-4 rounded-[14px] bg-blue-100 p-7 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-col gap-1">
-              <span className="text-xl font-bold text-blue-800">Have Questions?</span>
+              <span className="text-xl font-bold text-blue-800">Question not listed?</span>
               <span className="text-[15px]">
-                Explore our Help Center or reach out to our legal experts for personalized assistance.
+                Describe what happened and attach any documents. For free legal aid, call NALSA on 15100.
               </span>
             </div>
             <Link
               to={ROUTES.contact}
               className="shrink-0 rounded-lg bg-blue-600 px-5 py-3 font-medium text-white transition-all duration-200 hover:-translate-y-px hover:bg-blue-700 hover:shadow-md"
             >
-              Contact Us
+              Submit a concern
             </Link>
           </Reveal>
         </div>
