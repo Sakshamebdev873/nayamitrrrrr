@@ -17,6 +17,9 @@ const PERIODS = [
   { id: '5year', label: '5 Years' },
 ];
 
+/** Same series, same colour in every chart: instituted = gray, disposed = brand blue. */
+const SERIES_COLORS = ['156, 163, 175', '37, 99, 235'];
+
 const PANEL_CLASS = 'rounded-2xl bg-white p-6 shadow-[0_4px_12px_rgba(0,0,0,0.08)] ring-1 ring-gray-100';
 
 export default function CaseAnalyticsPage() {
@@ -43,8 +46,8 @@ export default function CaseAnalyticsPage() {
         <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-8">
           <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
             <StatCard title="Total cases" value={data.totalCases} change={12.5} icon={<CalendarIcon className="h-6 w-6 text-blue-500" />} />
-            <StatCard title="Disposed cases" value={data.disposedCases} change={15.2} icon={<ChartBarIcon className="h-6 w-6 text-green-500" />} />
-            <StatCard title="Pending cases" value={data.pendingCases} change={-8.3} icon={<ChartBarIcon className="h-6 w-6 text-orange-500" />} />
+            <StatCard title="Disposed cases" value={data.disposedCases} change={15.2} icon={<ChartBarIcon className="h-6 w-6 text-blue-500" />} />
+            <StatCard title="Pending cases" value={data.pendingCases} change={-8.3} icon={<ChartBarIcon className="h-6 w-6 text-gray-500" />} />
           </Stagger>
 
           <div className="flex flex-wrap gap-2" role="group" aria-label="Time period">
@@ -92,25 +95,25 @@ export default function CaseAnalyticsPage() {
                   Last month case flow
                 </h3>
                 <div className="mb-4 grid grid-cols-2 gap-4">
-                  <StatBox title="Instituted" value={data.lastMonth.instituted} change={data.lastMonth.institutedChange} bgColor="bg-blue-50" textColor="text-blue-600" />
-                  <StatBox title="Disposed" value={data.lastMonth.disposed} change={data.lastMonth.disposedChange} bgColor="bg-green-50" textColor="text-green-600" />
+                  <StatBox title="Instituted" value={data.lastMonth.instituted} change={data.lastMonth.institutedChange} bgColor="bg-gray-100" textColor="text-gray-800" />
+                  <StatBox title="Disposed" value={data.lastMonth.disposed} change={data.lastMonth.disposedChange} bgColor="bg-blue-50" textColor="text-blue-700" />
                 </div>
                 <div className="h-64">
                   <TrendChart
                     labels={['Week 1', 'Week 2', 'Week 3', 'Week 4']}
                     institutedData={data.lastMonth.weeklyInstituted}
                     disposedData={data.lastMonth.weeklyDisposed}
-                    colors={['37, 99, 235', '16, 185, 129']}
+                    colors={SERIES_COLORS}
                   />
                 </div>
               </div>
               <div className="rounded-xl border border-gray-200 p-4">
                 <h3 className="m-0 mb-4 flex items-center font-medium text-gray-800">
-                  <CalendarIcon className="mr-2 h-5 w-5 text-violet-600" />
+                  <CalendarIcon className="mr-2 h-5 w-5 text-blue-500" />
                   Last year case flow
                 </h3>
                 <div className="mb-4 grid grid-cols-2 gap-4">
-                  <StatBox title="Instituted" value={data.lastYear.instituted} change={data.lastYear.institutedChange} bgColor="bg-violet-50" textColor="text-violet-700" />
+                  <StatBox title="Instituted" value={data.lastYear.instituted} change={data.lastYear.institutedChange} bgColor="bg-gray-100" textColor="text-gray-800" />
                   <StatBox title="Disposed" value={data.lastYear.disposed} change={data.lastYear.disposedChange} bgColor="bg-blue-50" textColor="text-blue-700" />
                 </div>
                 <div className="h-64">
@@ -118,7 +121,7 @@ export default function CaseAnalyticsPage() {
                     labels={['Q1', 'Q2', 'Q3', 'Q4']}
                     institutedData={data.lastYear.quarterlyInstituted}
                     disposedData={data.lastYear.quarterlyDisposed}
-                    colors={['109, 40, 217', '59, 130, 246']}
+                    colors={SERIES_COLORS}
                   />
                 </div>
               </div>
@@ -275,7 +278,7 @@ const CaseTypeCard = ({ type, data, disposalRate }) => {
         </div>
         <div className="flex justify-between">
           <span className="text-sm text-gray-500">Disposed:</span>
-          <span className="font-medium text-green-600">{data.disposed.toLocaleString()}</span>
+          <span className="font-medium text-blue-700">{data.disposed.toLocaleString()}</span>
         </div>
         <div className="flex justify-between">
           <span className="text-sm text-gray-500">Disposal Rate:</span>
@@ -317,13 +320,13 @@ const DisposalAnalysisPanel = ({ data }) => {
             <div>
               <div className="flex justify-between mb-1">
                 <span className="text-sm font-medium text-gray-700">Civil Cases</span>
-                <span className="text-sm font-medium text-green-600">
+                <span className="text-sm font-medium text-blue-600">
                   {data.disposalRates.civil}%
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2.5">
                 <div 
-                  className="bg-green-600 h-2.5 rounded-full" 
+                  className="bg-blue-600 h-2.5 rounded-full" 
                   style={{ width: `${data.disposalRates.civil}%` }}
                 ></div>
               </div>
@@ -332,13 +335,13 @@ const DisposalAnalysisPanel = ({ data }) => {
             <div>
               <div className="flex justify-between mb-1">
                 <span className="text-sm font-medium text-gray-700">Criminal Cases</span>
-                <span className="text-sm font-medium text-purple-600">
+                <span className="text-sm font-medium text-blue-600">
                   {data.disposalRates.criminal}%
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2.5">
                 <div 
-                  className="bg-purple-600 h-2.5 rounded-full" 
+                  className="bg-blue-600 h-2.5 rounded-full" 
                   style={{ width: `${data.disposalRates.criminal}%` }}
                 ></div>
               </div>
@@ -407,7 +410,7 @@ const DisposalAnalysisPanel = ({ data }) => {
                   <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">
                     {periodData.totalCases.toLocaleString()}
                   </td>
-                  <td className="px-4 py-2 whitespace-nowrap text-sm text-green-600">
+                  <td className="px-4 py-2 whitespace-nowrap text-sm text-blue-700">
                     {periodData.disposedCases.toLocaleString()}
                   </td>
                   <td className="px-4 py-2 whitespace-nowrap text-sm text-gray-500">
