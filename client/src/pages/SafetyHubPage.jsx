@@ -178,11 +178,10 @@ export default function SafetyHubPage() {
           onClick={() => setShowDialog(true)}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
-          className="relative inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-3 font-semibold text-white shadow-md transition-colors hover:bg-red-700"
+          className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-3 font-semibold text-white shadow-md transition-colors hover:bg-red-700"
         >
-          <span className="absolute inset-0 animate-ping rounded-xl bg-red-400 opacity-20" aria-hidden="true" />
-          <Phone className="relative h-5 w-5" aria-hidden="true" />
-          <span className="relative">Emergency contacts</span>
+          <Phone className="h-5 w-5" aria-hidden="true" />
+          Emergency contacts
         </motion.button>
       </PageHeader>
 
