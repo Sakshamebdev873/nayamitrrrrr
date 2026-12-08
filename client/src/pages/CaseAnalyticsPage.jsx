@@ -47,7 +47,7 @@ export default function CaseAnalyticsPage() {
           <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
             <StatCard title="Total cases" value={data.totalCases} change={12.5} icon={<CalendarIcon className="h-6 w-6 text-blue-500" />} />
             <StatCard title="Disposed cases" value={data.disposedCases} change={15.2} icon={<ChartBarIcon className="h-6 w-6 text-blue-500" />} />
-            <StatCard title="Pending cases" value={data.pendingCases} change={-8.3} icon={<ChartBarIcon className="h-6 w-6 text-gray-500" />} />
+            <StatCard title="Pending cases" value={data.pendingCases} change={-8.3} lowerIsBetter icon={<ChartBarIcon className="h-6 w-6 text-gray-500" />} />
           </Stagger>
 
           <div className="flex flex-wrap gap-2" role="group" aria-label="Time period">
@@ -135,12 +135,16 @@ export default function CaseAnalyticsPage() {
   );
 }
 
-/** Arrow + percentage, coloured and pointed by the sign of the change. */
-const Change = ({ value, suffix = '' }) => {
+/**
+ * Arrow + percentage. The arrow follows the sign of the change; the colour
+ * follows whether that change is good news (for pending cases, down is good).
+ */
+const Change = ({ value, suffix = '', lowerIsBetter = false }) => {
   const up = value >= 0;
+  const good = lowerIsBetter ? !up : up;
   const Arrow = up ? ArrowUpIcon : ArrowDownIcon;
   return (
-    <span className={`flex items-center gap-1 ${up ? 'text-green-600' : 'text-red-600'}`}>
+    <span className={`flex items-center gap-1 ${good ? 'text-green-600' : 'text-red-600'}`}>
       <Arrow className="h-4 w-4" aria-hidden="true" />
       <span>
         {Math.abs(value)}%{suffix}
@@ -179,7 +183,7 @@ const TrendChart = ({ labels, institutedData, disposedData, colors }) => {
   return <Bar data={chartData} options={options} />;
 };
 
-const StatCard = ({ title, value, change, icon }) => (
+const StatCard = ({ title, value, change, icon, lowerIsBetter }) => (
   <StaggerItem className="rounded-2xl bg-white p-6 shadow-[0_4px_12px_rgba(0,0,0,0.08)] ring-1 ring-gray-100 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_24px_rgba(30,64,175,0.12)]">
     <div className="flex items-start justify-between">
       <div>
@@ -191,7 +195,7 @@ const StatCard = ({ title, value, change, icon }) => (
       <div className="rounded-xl bg-blue-50 p-2">{icon}</div>
     </div>
     <div className="mt-4 flex items-center text-sm">
-      <Change value={change} suffix=" from last period" />
+      <Change value={change} suffix=" from last period" lowerIsBetter={lowerIsBetter} />
     </div>
   </StaggerItem>
 );
