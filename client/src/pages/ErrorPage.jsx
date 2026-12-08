@@ -20,7 +20,7 @@ export default function ErrorPage({ notFound = false }) {
     : 'An unexpected error occurred while loading this page. Please try again.';
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-gray-100 px-5 py-16">
+    <div className="flex min-h-[70vh] flex-1 items-center justify-center bg-gray-100 px-5 py-16">
       <motion.div
         className="flex max-w-md flex-col items-center gap-4 text-center"
         initial={{ opacity: 0, scale: 0.96 }}
