@@ -147,13 +147,18 @@ export default function HomePage() {
     voice.toggle();
   };
 
-  const handleAsk = async (e) => {
+  const handleAsk = (e) => {
     e.preventDefault();
     const text = prompt.trim();
     if (!text) {
       inputRef.current?.focus();
       return;
     }
+    askAssistant(text);
+  };
+
+  // Opens the chat with `text` as the first question (or the login page when signed out).
+  const askAssistant = async (text) => {
     voice.stop();
     setIsChecking(true);
     const user = await getSessionUser();
@@ -476,9 +481,7 @@ export default function HomePage() {
             <h2 className="m-0 text-[30px] font-extrabold leading-tight tracking-[-0.02em] md:text-[40px]">
               Frequently asked questions
             </h2>
-            <p className="m-0 text-[15px] text-gray-600">
-              Find answers to common questions about our legal services and portal
-            </p>
+            <p className="m-0 text-[15px] text-gray-600">Pick a question and the assistant will answer it.</p>
           </Reveal>
           <Stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {FAQS.map((faq) => (
@@ -486,10 +489,23 @@ export default function HomePage() {
                 key={faq.title}
                 className="overflow-hidden rounded-[14px] bg-white shadow-[0_4px_12px_rgba(0,0,0,0.08)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_24px_rgba(30,64,175,0.14)]"
               >
-                <h3 className="m-0 bg-blue-300 px-5 py-4 text-[17px] font-bold">{faq.title}</h3>
-                <ul className="m-0 flex list-none flex-col gap-2.5 px-5 py-[18px] text-sm leading-[1.45] text-gray-700">
+                <h3 className="m-0 bg-blue-100 px-5 py-4 text-[17px] font-bold text-blue-800">{faq.title}</h3>
+                <ul className="m-0 flex list-none flex-col p-2 text-sm leading-[1.45] text-gray-700">
                   {faq.items.map((q) => (
-                    <li key={q}>{q}</li>
+                    <li key={q}>
+                      <button
+                        type="button"
+                        onClick={() => askAssistant(q)}
+                        disabled={isChecking}
+                        className="group/q flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-blue-50 hover:text-blue-700 disabled:cursor-wait"
+                      >
+                        {q}
+                        <ChevronRight
+                          className="h-4 w-4 shrink-0 text-blue-500 transition-transform group-hover/q:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    </li>
                   ))}
                 </ul>
               </StaggerItem>
