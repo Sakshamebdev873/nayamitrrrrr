@@ -20,7 +20,6 @@ const QUESTIONS = [
 const RESOURCES = [
   {
     title: 'Common legal issues',
-    tone: 'border-red-400 bg-red-50 text-red-700',
     items: [
       'Discrimination based on gender, caste, or religion',
       'Domestic violence and harassment cases',
@@ -30,7 +29,6 @@ const RESOURCES = [
   },
   {
     title: 'Legal resources',
-    tone: 'border-green-500 bg-green-50 text-green-700',
     items: [
       'National Legal Services Authority (NALSA): 15100',
       'National Commission for Women: 7827-170-170',
@@ -86,7 +84,7 @@ function Results({ result }) {
 
   if (result.error) {
     return (
-      <div className="rounded-xl border-l-4 border-red-500 bg-red-50 p-5">
+      <div role="alert" className="rounded-xl bg-red-50 p-5 ring-1 ring-red-200">
         <h3 className="m-0 mb-2 text-xl font-bold text-red-700">{result.error}</h3>
         <p className="m-0 text-gray-700">
           <strong>Helpline:</strong> {result.fallbackHelpline}
@@ -107,9 +105,9 @@ function Results({ result }) {
           <h4 className="m-0 mb-1.5 font-semibold text-gray-800">Helpline</h4>
           <p className="m-0 text-blue-700">{result.helpline}</p>
         </div>
-        <div className="rounded-xl bg-green-50 p-4">
+        <div className="rounded-xl bg-gray-100 p-4">
           <h4 className="m-0 mb-1.5 font-semibold text-gray-800">Next step</h4>
-          <p className="m-0 text-green-700">{result.nextStep}</p>
+          <p className="m-0 text-gray-800">{result.nextStep}</p>
         </div>
       </StaggerItem>
       <StaggerItem>
@@ -120,7 +118,7 @@ function Results({ result }) {
         <h4 className="m-0 mb-2 font-semibold text-gray-800">Reasoning</h4>
         <Markdown>{result.reasoning}</Markdown>
       </StaggerItem>
-      <StaggerItem className="rounded-xl border-l-4 border-blue-500 bg-blue-50 p-4">
+      <StaggerItem className="rounded-xl bg-blue-50 p-4">
         <h4 className="m-0 mb-2 font-semibold text-gray-800">Ask Nyay Mitra</h4>
         <div className="flex items-start gap-3 rounded-lg bg-white p-3 ring-1 ring-blue-100">
           <code className="flex-1 text-sm break-words text-blue-800">{result.nyayaPrompt}</code>
@@ -135,9 +133,9 @@ function Results({ result }) {
         </div>
         <p className="m-0 mt-2 text-sm text-gray-600">Paste this into the Legal Assistant for detailed guidance.</p>
       </StaggerItem>
-      <StaggerItem className="rounded-xl border-l-4 border-green-500 bg-green-50 p-5">
+      <StaggerItem>
         <h4 className="m-0 mb-2 text-lg font-semibold text-gray-800">Recommendation</h4>
-        <Markdown className="text-green-900">{result.fullAnalysis}</Markdown>
+        <Markdown>{result.fullAnalysis}</Markdown>
       </StaggerItem>
     </Stagger>
   );
@@ -262,8 +260,8 @@ export default function SurveyPage() {
 
           <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {RESOURCES.map((block) => (
-              <StaggerItem key={block.title} className={`rounded-2xl border-l-4 p-6 ${block.tone}`}>
-                <h3 className="m-0 mb-3 text-xl font-semibold">{block.title}</h3>
+              <StaggerItem key={block.title} className="rounded-2xl bg-gray-100 p-6">
+                <h3 className="m-0 mb-3 text-xl font-semibold text-gray-800">{block.title}</h3>
                 <ul className="m-0 list-disc space-y-1.5 pl-5 text-gray-800">
                   {block.items.map((item) => (
                     <li key={item}>{item}</li>
