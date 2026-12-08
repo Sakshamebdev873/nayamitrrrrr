@@ -209,7 +209,7 @@ export default function HomePage() {
           <StaggerItem
             as="form"
             onSubmit={handleAsk}
-            className="mt-[14px] flex w-full max-w-[860px] items-center gap-2 rounded-[18px] border border-blue-100 bg-white py-2.5 pr-2.5 pl-4 shadow-[0_20px_50px_rgba(30,64,175,0.18)] transition-shadow duration-300 focus-within:border-blue-300 focus-within:shadow-[0_24px_60px_rgba(30,64,175,0.26)] sm:gap-3 sm:pl-6"
+            className="mt-[14px] flex w-full max-w-[860px] flex-wrap items-center gap-2 rounded-[18px] sm:flex-nowrap border border-blue-100 bg-white py-2.5 pr-2.5 pl-4 shadow-[0_20px_50px_rgba(30,64,175,0.18)] transition-shadow duration-300 focus-within:border-blue-300 focus-within:shadow-[0_24px_60px_rgba(30,64,175,0.26)] sm:gap-3 sm:pl-6"
           >
             <label htmlFor="ask-input" className="sr-only">
               Describe your problem
@@ -221,7 +221,7 @@ export default function HomePage() {
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="e.g. Someone took money from my UPI account"
               autoComplete="off"
-              className="min-w-0 flex-1 border-0 bg-transparent text-base text-gray-800 outline-none placeholder:text-gray-400 focus-visible:outline-none sm:text-[17px]"
+              className="min-w-0 flex-1 basis-full border-0 bg-transparent py-2 text-base sm:basis-auto sm:py-0 text-gray-800 outline-none placeholder:text-gray-400 focus-visible:outline-none sm:text-[17px]"
             />
             <button
               type="button"
@@ -241,7 +241,7 @@ export default function HomePage() {
               type="submit"
               disabled={isChecking}
               whileTap={{ scale: 0.97 }}
-              className="h-[50px] shrink-0 rounded-xl border-0 bg-blue-500 px-4 text-base font-semibold text-white transition-colors duration-200 hover:bg-blue-600 disabled:cursor-wait disabled:opacity-70 sm:px-[26px]"
+              className="h-[50px] flex-1 shrink-0 rounded-xl border-0 bg-blue-500 px-4 sm:flex-none text-base font-semibold text-white transition-colors duration-200 hover:bg-blue-600 disabled:cursor-wait disabled:opacity-70 sm:px-[26px]"
             >
               {isChecking ? 'Checking…' : 'Get help'}
             </motion.button>
@@ -330,7 +330,7 @@ export default function HomePage() {
                   </span>
                   Case Helper
                 </span>
-                <span className="flex items-center gap-1.5 rounded-full bg-blue-100 px-2.5 py-[5px] text-xs font-semibold text-blue-800">
+                <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-blue-100 px-2.5 py-[5px] text-xs font-semibold text-blue-800">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-600" aria-hidden="true" />
                   In progress
                 </span>
