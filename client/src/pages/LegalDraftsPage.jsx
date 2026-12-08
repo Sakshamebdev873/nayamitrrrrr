@@ -129,7 +129,7 @@ export default function LegalDraftsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="E-Document"
+        eyebrow="Legal Drafts"
         title="Create a legal document"
         icon={FileText}
         width="max-w-4xl"

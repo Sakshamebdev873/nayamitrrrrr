@@ -485,7 +485,7 @@ export default function ConstitutionPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <PageHeader
-        eyebrow="Know your roots"
+        eyebrow="Constitution"
         title="The Constitution of India"
         icon={Scale}
         description="How the world's longest written constitution was made, who shaped it, and how it has changed."

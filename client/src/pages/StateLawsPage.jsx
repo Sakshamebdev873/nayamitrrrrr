@@ -103,7 +103,7 @@ export default function StateLawsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="State laws"
+        eyebrow="State Laws"
         title="Conservation laws by state"
         icon={Library}
         width="max-w-[1100px]"

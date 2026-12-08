@@ -34,7 +34,7 @@ export default function CyberSafetyPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Cyber safety"
+        eyebrow="Cyber Safety"
         title="Stay safe online"
         icon={ShieldCheck}
         description="Know the cyber laws that protect you, practise spotting attacks, and find the right tools when something goes wrong."
