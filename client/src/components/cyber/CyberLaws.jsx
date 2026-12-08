@@ -1,13 +1,13 @@
-import { Gavel, Link as LinkIcon, ShieldAlert, UserX } from 'lucide-react';
+import { Gavel, Link as LinkIcon } from 'lucide-react';
 import { Reveal, Stagger, StaggerItem } from '@/components/ui/Reveal';
 
 const SECTIONS = [
-  { section: '65', text: 'Tampering with computer source documents.', tone: 'border-blue-500' },
-  { section: '66', text: 'Hacking and unauthorised access to data or systems.', tone: 'border-blue-500' },
-  { section: '66C', text: 'Identity theft using a password or digital signature.', tone: 'border-yellow-500', icon: ShieldAlert },
-  { section: '66D', text: 'Phishing or online cheating by impersonation.', tone: 'border-red-500', icon: UserX },
-  { section: '67', text: 'Publishing or transmitting obscene material electronically.', tone: 'border-pink-500' },
-  { section: '72', text: 'Breach of confidentiality and privacy.', tone: 'border-violet-500' },
+  { section: '65', text: 'Tampering with computer source documents.' },
+  { section: '66', text: 'Hacking and unauthorised access to data or systems.' },
+  { section: '66C', text: 'Identity theft using a password or digital signature.' },
+  { section: '66D', text: 'Phishing or online cheating by impersonation.' },
+  { section: '67', text: 'Publishing or transmitting obscene material electronically.' },
+  { section: '72', text: 'Breach of confidentiality and privacy.' },
 ];
 
 export function CyberLaws() {
@@ -24,16 +24,14 @@ export function CyberLaws() {
         protection and cybercrime.
       </p>
       <Stagger as="ul" className="m-0 flex list-none flex-col gap-2.5 p-0">
-        {SECTIONS.map(({ section, text, tone, icon: Icon }) => (
+        {SECTIONS.map(({ section, text }) => (
           <StaggerItem
             as="li"
             key={section}
-            className={`flex items-start gap-2.5 rounded-lg border-l-4 bg-gray-50 p-3 text-[15px] text-gray-700 transition-transform duration-200 hover:translate-x-1 ${tone}`}
+            className="flex items-baseline gap-3 rounded-lg bg-gray-50 p-3 text-[15px] text-gray-700"
           >
-            {Icon && <Icon className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />}
-            <span>
-              <span className="font-semibold text-gray-800">Section {section}:</span> {text}
-            </span>
+            <span className="w-14 shrink-0 whitespace-nowrap font-bold text-blue-700 tabular-nums">§ {section}</span>
+            <span>{text}</span>
           </StaggerItem>
         ))}
       </Stagger>
