@@ -148,6 +148,7 @@ export default function NearbyHelpPage() {
         eyebrow="Nearby Help"
         title="Find courts and police stations near you"
         icon={MapPin}
+        width="max-w-[1100px]"
         description="Share your location to see the closest courts and police stations, with directions. Your location is only used for this search and is not saved."
       />
 

@@ -106,6 +106,7 @@ export default function StateLawsPage() {
         eyebrow="State laws"
         title="Conservation laws by state"
         icon={Library}
+        width="max-w-[1100px]"
         description="Biodiversity and conservation laws, restrictions and efforts for each state and union territory."
       >
         <div className="relative w-full md:w-80">

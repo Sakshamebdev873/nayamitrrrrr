@@ -132,6 +132,7 @@ export default function LegalDraftsPage() {
         eyebrow="E-Document"
         title="Create a legal document"
         icon={FileText}
+        width="max-w-4xl"
         description="Draft an FIR or RTI application in English or Hindi. Fields marked * are required."
       />
 

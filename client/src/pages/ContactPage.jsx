@@ -28,6 +28,7 @@ export default function ContactPage() {
         eyebrow="Contact"
         title="Submit a legal concern"
         icon={Mail}
+        width="max-w-3xl"
         description="Tell us what happened. Attach any documents that help explain your situation."
       />
       <section className="px-5 py-10 md:px-[60px] md:py-14">

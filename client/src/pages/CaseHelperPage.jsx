@@ -144,6 +144,7 @@ export default function CaseHelperPage() {
         eyebrow="Case Helper"
         title={guide ? 'Your case guide' : fullCase ? 'Revise your case' : 'Tell us about your case'}
         icon={Briefcase}
+        width="max-w-4xl"
         description="Get a step-by-step roadmap, your next moves and the documents you will need."
       >
         <Link

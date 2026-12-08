@@ -69,6 +69,7 @@ export default function DocumentSimplifierPage() {
         eyebrow="Document Analyst"
         title="Understand any legal PDF"
         icon={FileSearch}
+        width="max-w-3xl"
         description="Upload a notice, agreement or judgment and get a plain-language summary."
       />
       <section className="px-5 py-10 md:px-[60px] md:py-14">
