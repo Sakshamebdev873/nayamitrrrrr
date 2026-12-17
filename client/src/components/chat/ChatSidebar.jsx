@@ -18,6 +18,7 @@ import iconCaseFile from '@/assets/images/icons/icon-case-file.png';
 const getToolLinks = (userId) => [
   { icon: iconDocument, label: 'Document Simplifier', to: ROUTES.documentSimplifier },
   { icon: iconDocument, label: 'Draft FIR / RTI', to: ROUTES.legalDrafts },
+  { icon: iconClipboard, label: 'Legal Deadlines', to: ROUTES.legalDeadlines },
   { icon: iconCaseFile, label: 'Case Helper', to: ROUTES.caseHelper(userId) },
   { icon: iconHistory, label: 'Case History', to: ROUTES.caseHistory(userId) },
   { icon: iconBrain, label: 'Constitution', to: ROUTES.constitution },

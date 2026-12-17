@@ -19,6 +19,7 @@ export const ROUTES = {
   safetyHub: '/safety-hub',
   nearbyHelp: '/nearby-help',
   settleOutOfCourt: '/settle-out-of-court',
+  legalDeadlines: '/legal-deadlines',
   login: '/login',
   signup: '/signup',
   chat: (userId) => `/chat/${userId}`,

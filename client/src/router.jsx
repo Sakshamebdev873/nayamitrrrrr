@@ -43,6 +43,7 @@ export const router = createBrowserRouter([
       { path: ROUTES.safetyHub, lazy: lazyPage(() => import('./pages/SafetyHubPage.jsx')) },
       { path: ROUTES.nearbyHelp, lazy: lazyPage(() => import('./pages/NearbyHelpPage.jsx')) },
       { path: ROUTES.settleOutOfCourt, lazy: lazyPage(() => import('./pages/SettleOutOfCourtPage.jsx')) },
+      { path: ROUTES.legalDeadlines, lazy: lazyPage(() => import('./pages/LegalDeadlinesPage.jsx')) },
       { path: ROUTES.login, lazy: lazyPage(() => import('./pages/LoginPage.jsx')) },
       { path: ROUTES.signup, lazy: lazyPage(() => import('./pages/SignupPage.jsx')) },
       { path: routePattern(ROUTES.chatHistory), lazy: lazyPage(() => import('./pages/ChatHistoryPage.jsx')) },

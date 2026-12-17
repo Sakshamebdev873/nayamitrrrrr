@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import CountUp from 'react-countup';
 import {
   BookOpen,
+  CalendarClock,
   Check,
   ChevronRight,
   FileSearch,
@@ -30,7 +31,7 @@ const TOPICS = ['Unpaid salary', 'Online fraud', 'Property dispute', 'Tenant rig
 
 // Only claims the product can back up: no invented usage numbers.
 const STATS = [
-  { end: 9, label: 'Free legal tools' },
+  { end: 10, label: 'Free legal tools' },
   { text: '₹0', label: 'Cost at every step' },
   { text: '24/7', label: 'AI assistant, day or night' },
 ];
@@ -45,6 +46,7 @@ const STEPS = [
 // Case Helper is login-gated and handled separately (see handleOpenCaseHelper).
 const TOOLS = [
   { title: 'Legal Drafts', text: 'Draft an FIR or RTI application', to: ROUTES.legalDrafts, icon: FileText },
+  { title: 'Legal Deadlines', text: 'Your last date to act, with reminders', to: ROUTES.legalDeadlines, icon: CalendarClock },
   { title: 'Document Analyst', text: 'Upload a legal PDF, get a plain summary', to: ROUTES.documentSimplifier, icon: FileSearch },
   { title: 'Settle Out of Court', text: 'Lok Adalat, mediation and arbitration', to: ROUTES.settleOutOfCourt, icon: Handshake },
   { title: 'Nearby Help', text: 'Courts and police stations near you', to: ROUTES.nearbyHelp, icon: MapPin },
