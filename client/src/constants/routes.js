@@ -20,6 +20,8 @@ export const ROUTES = {
   nearbyHelp: '/nearby-help',
   settleOutOfCourt: '/settle-out-of-court',
   legalDeadlines: '/legal-deadlines',
+  freeLegalAid: '/free-legal-aid',
+  oldNewLaws: '/old-and-new-laws',
   login: '/login',
   signup: '/signup',
   chat: (userId) => `/chat/${userId}`,
